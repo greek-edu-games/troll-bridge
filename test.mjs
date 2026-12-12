@@ -219,6 +219,35 @@ for (let world = 1; world <= 5; world++) {
 // στο w2 πρέπει να εμφανίζονται όντως «παγίδες»
 ok(stats[2].traps > PER * 0.15, 'λίγες παγίδες w2: ' + stats[2].traps);
 
+// ---- αναλλοίωτο: ποτέ γέφυρα με ένα μόνο κλάσμα ----
+{
+  let cnt = 0;
+  const chk = (b, tag) => {
+    cnt++;
+    if (b.kind === 'build') {
+      b.tray.forEach((p, i) => {
+        ok(bcmp(bf(p), bf(b.gap)) !== 0, tag + ': μία σανίδα ίση με το κενό (' + p.n + '/' + p.d + ' = ' + b.gap.n + '/' + b.gap.d + ')');
+        ok(!L.judge(b, [i]).ok, tag + ': η judge δέχεται μία σανίδα');
+      });
+      ok(b.solution.length >= 2, tag + ': λύση με <2 σανίδες');
+      ok(new Set(b.solution).size === b.solution.length, tag + ': διπλή σανίδα στη λύση');
+      ok(L.judge(b, L.solutionAnswer(b)).ok, tag + ': λύση');
+    } else if (b.kind === 'copies') {
+      ok(b.answerCount >= 2, tag + ': answerCount<2');
+      ok(L.solutionAnswer(b).count >= 2, tag + ': solution count<2');
+      b.tray.forEach((p, i) => {
+        ok(!L.judge(b, { plank: i, count: 1 }).ok, tag + ': 1× δεκτό');
+        ok(bcmp(bf(p), bf(b.gap)) !== 0, tag + ': σανίδα ίση με το κενό');
+      });
+    }
+  };
+  for (let seed = 1; seed <= 300; seed++) {
+    for (let w = 1; w <= 5; w++) for (let i = 0; i < 6; i++) chk(L.genBridge(w, i, L.mkRng(seed * 977 + w * 31 + i)), 'w' + w + 'i' + i + 's' + seed);
+    const r = L.mkRng(seed);
+    for (let k = 0; k < 20; k++) chk(L.genEndless(k, r), 'endless s' + seed + ' k' + k);
+  }
+  console.log('αναλλοίωτο «όχι μία σανίδα»: ' + cnt + ' γέφυρες');
+}
 // endless
 {
   const r = L.mkRng(42);
@@ -238,7 +267,7 @@ ok(stats[2].traps > PER * 0.15, 'λίγες παγίδες w2: ' + stats[2].trap
     ok(sw.includes('./audio/' + f), 'sw.js δεν έχει ' + f);
     ok(html.includes("'" + f.replace('.mp3', '') + "'"), 'index.html δεν αναφέρει ' + f);
   }
-  ok(/const CACHE = 'troll-bridge-v1'/.test(sw), 'CACHE');
+  ok(/const CACHE = 'troll-bridge-v2'/.test(sw), 'CACHE');
   ok(!/https?:\/\//.test(html.replace(/xmlns="[^"]*"/g, '')), 'δεν πρέπει να υπάρχουν εξωτερικές διευθύνσεις στο index.html');
 }
 console.log(`\nΟΛΑ ΟΚ — ${bridges} γέφυρες, ${n} έλεγχοι, 0 αποτυχίες`);

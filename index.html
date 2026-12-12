@@ -397,18 +397,23 @@ function findTrap(tray,gap){
 }
 
 function genW1(r,idx){
-  var d=pick(r,[4,5,6,8,10]);
-  var ks=range(3,d-1).filter(function(k){return gcd(k,d)===1;});
-  var k=pick(r,ks),parts=pick(r,partsOf(k,2,3));
-  var size=idx<2?5:6;
-  var nums=parts.slice();
-  var shorts=shuffle(r,range(1,k-1).filter(function(n){return parts.indexOf(n)<0;}));
-  while(nums.length<size-1&&shorts.length)nums.push(shorts.pop());
-  if(nums.length<size)nums.push(pick(r,range(k+1,d+3).filter(function(n){return n!==d;})));
-  if(nums.length<4)nums.push(k);
-  var objs=nums.map(function(n){return mkP(n,d,n>d?'imp':undefined);});
-  var sol=parts.map(function(n){return objs[nums.indexOf(n)];});
-  return finishBuild(r,1,idx,{n:k,d:d},objs,sol);
+  for(var t=0;t<500;t++){
+    var d=pick(r,[4,5,6,8,10]);
+    var ks=range(3,d-1).filter(function(k){return gcd(k,d)===1;});
+    if(!ks.length)continue;
+    var k=pick(r,ks),parts=pick(r,partsOf(k,2,3));
+    var size=idx<2?5:6;
+    var nums=parts.slice();
+    var shorts=shuffle(r,range(1,k-1).filter(function(n){return parts.indexOf(n)<0;}));
+    while(nums.length<size-1&&shorts.length)nums.push(shorts.pop());
+    if(nums.length<size)nums.push(pick(r,range(k+1,d+3).filter(function(n){return n!==d;})));
+    /* ποτέ σανίδα k/d (θα έφτανε μία για όλο το κενό): αν λείπουν σανίδες, ξαναγεννάμε */
+    if(nums.length<4)continue;
+    var objs=nums.map(function(n){return mkP(n,d,n>d?'imp':undefined);});
+    var sol=parts.map(function(n){return objs[nums.indexOf(n)];});
+    return finishBuild(r,1,idx,{n:k,d:d},objs,sol);
+  }
+  throw new Error('genW1 failed');
 }
 
 var FAMS2=[[2,4,8],[2,3,6],[2,5,10],[3,4,12],[2,4,3,6,12]];
@@ -585,9 +590,26 @@ function genW5(r,idx){
 
 function genBridge(world,index,r){
   index=Math.max(0,Math.min(5,index));
-  var b=[null,genW1,genW2,genW3,genW4,genW5][world](r,index);
+  var g=[null,genW1,genW2,genW3,genW4,genW5][world],b=null;
+  /* ποτέ γέφυρα με ένα μόνο κλάσμα: αν κάποια σανίδα ισούται με το κενό, ξαναγεννάμε (πεπερασμένες προσπάθειες) */
+  for(var t=0;t<40;t++){b=g(r,index);if(singleOk(b))break;b=null;}
+  if(!b)b=safeBridge(world,index,r);
   b.world=world;b.index=index;
   return b;
+}
+function singleOk(b){
+  if(b.kind==='build'){
+    if(b.solution.length<2)return false;
+    return !b.tray.some(function(p){return eq(p,b.gap);});
+  }
+  if(b.kind==='copies')return b.answerCount>=2&&!b.tray.some(function(p){return cmp(p,b.gap)>=0;});
+  return true;
+}
+function safeBridge(world,index,r){
+  if(world===5){var p5=mkP(1,2);return {world:5,index:index,kind:'copies',gap:{n:3,d:2},tray:[p5],plank:p5,answerPlankIndex:0,answerCount:3,solution:[0,0,0],fog:false,ticks:true,trap:null};}
+  if(world===4)return genW4(r,index);
+  var d=8,objs=[mkP(1,d),mkP(2,d),mkP(3,d),mkP(5,d)];
+  return finishBuild(r,world,index,{n:3,d:d},objs,[objs[0],objs[1]]);
 }
 function genEndless(k,r){return genBridge(ri(r,1,5),Math.min(5,Math.floor(k/2)),r);}
 

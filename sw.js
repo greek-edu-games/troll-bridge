@@ -1,6 +1,6 @@
 /* Service worker: πλήρως offline παιχνίδι (όλα τα assets, και οι φωνές, είναι τοπικά).
    Ανέβασε το CACHE version σε κάθε deploy με αλλαγές. */
-const CACHE = 'troll-bridge-v1';
+const CACHE = 'troll-bridge-v2';
 const ASSETS = [
   './',
   './index.html',
