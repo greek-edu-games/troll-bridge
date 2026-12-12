@@ -174,6 +174,7 @@ h1 small{display:block;font-size:clamp(13px,3.6vw,16px);font-weight:600;color:va
 .tray{flex:1;min-height:0;width:100%;padding:4px 10px;display:grid;gap:8px;align-content:start;grid-template-columns:repeat(3,1fr);overflow-y:auto}
 .tray.c2{grid-template-columns:repeat(2,1fr)}
 .tray.c2 .pc:only-child{grid-column:1/-1}
+.tray.c2 .pc:last-child:nth-child(odd){grid-column:1/-1}
 .tp{position:relative;min-height:clamp(58px,9.5vh,92px);border-radius:13px;background:linear-gradient(180deg,#f7dc9b,#e2ab4c);color:#3d2606;border:2px solid #8a5a14;
   box-shadow:0 4px 0 #8a5a14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 6px 6px;font-size:19px;transition:transform .08s}
 .tp:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5a14}
@@ -488,6 +489,8 @@ function genW3(r,idx){
     var U=sol.reduce(function(a,p){return a+unit(p);},0);
     if(!(U>L&&2*U<=5*L&&U%L!==0))continue;
     var gap=simplify({n:U,d:L});
+    /* η λύση να έχει ≥2 μη ακέραιες σανίδες και μία μεικτή/υπερβολική */
+    if(sol.filter(function(p){return p.n%p.d!==0;}).length<2||!sol.some(function(p){return p.n%p.d!==0&&p.n>p.d;}))continue;
     var tray=sol.slice();
     var has=function(o){return tray.some(function(x){return eq(x,o);});};
     var size=idx<2?5:6;
@@ -498,7 +501,9 @@ function genW3(r,idx){
     while(tray.length<size&&shorts.length){var p2=shorts.pop();if(!has(p2))tray.push(p2);}
     if(tray.length<4)continue;
     if(!tray.some(function(p){return p.n>=p.d;}))continue;
-    return finishBuild(r,3,idx,gap,tray,sol);
+    var b3=finishBuild(r,3,idx,gap,tray,sol);
+    if(!w3Ok(b3))continue;
+    return b3;
   }
   throw new Error('genW3 failed');
 }
@@ -512,7 +517,7 @@ function genW4(r,idx){
       var d=pick(r,[4,5,6,8,10,12]);
       var a=ri(r,3,d-1),b2=ri(r,1,a-1);
       A=mkP(a,d);B=mkP(b2,d);R={n:a-b2,d:d};
-      cands=[{k:'near',v:{n:R.n+1,d:d}},{k:'near',v:{n:R.n-1,d:d}},{k:'near',v:{n:R.n+2,d:d}},{k:'bite',v:{n:b2,d:d}},{k:'sum',v:{n:a+b2,d:d}}];
+      cands=[{k:'near',v:{n:R.n+1,d:d}},{k:'near',v:{n:R.n-1,d:d}},{k:'near',v:{n:R.n+2,d:d}},{k:'near',v:{n:R.n-2,d:d}},{k:'bite',v:{n:b2,d:d}},{k:'sum',v:{n:a+b2,d:d}}];
     }else if(idx<4){
       var pr=pick(r,DENPAIRS),dA=pr[0],dB=pr[1];
       if(lcm(dA,dB)>12)continue;
@@ -524,7 +529,8 @@ function genW4(r,idx){
       var Lc=lcm(dA,dB);
       var sepN=Math.abs(an-bn),sepD=Math.abs(dA-dB);
       cands=[{k:'sep',v:simplify({n:sepN||1,d:sepD})},{k:'bite',v:simplify(B)},{k:'sum',v:add(A,B)},
-        {k:'near',v:simplify({n:R.n*(Lc/R.d)+1,d:Lc})},{k:'near',v:simplify({n:R.n*(Lc/R.d)-1,d:Lc})}];
+        {k:'near',v:simplify({n:R.n*(Lc/R.d)+1,d:Lc})},{k:'near',v:simplify({n:R.n*(Lc/R.d)-1,d:Lc})},
+        {k:'near',v:simplify({n:R.n*(Lc/R.d)+2,d:Lc})},{k:'near',v:simplify({n:R.n*(Lc/R.d)-2,d:Lc})}];
       if(sepN===0)cands.shift();
       prior=['sep'];
     }else{
@@ -539,7 +545,8 @@ function genW4(r,idx){
       var smlFrac=sub({n:fb,d:dB2},{n:fa,d:dA2});
       var sml=add({n:wA-wB,d:1},smlFrac);
       cands=[{k:'sml',v:sml},{k:'whole',v:{n:wA-wB,d:1}},{k:'bite',v:simplify(B)},{k:'sum',v:add(A,B)},
-        {k:'near',v:simplify({n:R.n*(Lc2/R.d)+1,d:Lc2})},{k:'near',v:simplify({n:R.n*(Lc2/R.d)-1,d:Lc2})}];
+        {k:'near',v:simplify({n:R.n*(Lc2/R.d)+1,d:Lc2})},{k:'near',v:simplify({n:R.n*(Lc2/R.d)-1,d:Lc2})},
+        {k:'near',v:simplify({n:R.n*(Lc2/R.d)+2,d:Lc2})},{k:'near',v:simplify({n:R.n*(Lc2/R.d)-2,d:Lc2})}];
       prior=['sml','whole'];
     }
     var chosen=[];
@@ -553,6 +560,9 @@ function genW4(r,idx){
       if(chosen.length<3&&okc(c)){chosen.push(c);seen.push(c.v);}
     });
     if(chosen.length<3||!validOpt(R)||!validOpt(A))continue;
+    /* ≥2 από 3 παραπλανητικές μικρότερες από την αρχική σανίδα· από 3η γέφυρα μία με τον ίδιο παρονομαστή με τη σωστή */
+    if(chosen.filter(function(c){return cmp(c.v,A)<0;}).length<2)continue;
+    if(idx>=2&&R.d!==1&&!chosen.some(function(c){return c.v.d===R.d;}))continue;
     var opts=[{n:R.n,d:R.d,kind:'ans'}].concat(chosen.map(function(c){return {n:c.v.n,d:c.v.d,kind:c.k};}));
     opts=shuffle(r,opts).map(function(o){var p=mkP(o.n,o.d);p.kind=o.kind;return p;});
     var ai=opts.findIndex(function(o){return o.kind==='ans';});
@@ -563,23 +573,32 @@ function genW4(r,idx){
 }
 
 function genW5(r,idx){
+  var nPl=idx===0?1:idx<3?2:3;
   for(var t=0;t<4000;t++){
     var d=pick(r,[2,3,4,5,6,8]),n=ri(r,1,d-1),c=ri(r,2,8);
     if(gcd(n,d)!==1)continue;
     var gap=simplify({n:c*n,d:d});
     if(gap.n<gap.d||cmp(gap,{n:4,d:1})>0||gap.n>30)continue;
     var p=mkP(n,d),planks=[p];
-    if(idx>=3){
+    var okq=function(nq,dq){
+      if(gcd(nq,dq)!==1)return false;
+      var v={n:nq,d:dq};
+      if(planks.some(function(x){return eq(x,v);}))return false;
+      return (gap.n*dq)%(gap.d*nq)!==0; /* να μη διαιρεί ακριβώς */
+    };
+    /* παραπλανητική: ίδιος παρονομαστής με άλλον αριθμητή (αν γίνεται) */
+    var tempt=range(1,d-1).filter(function(x){return okq(x,d);});
+    while(planks.length<nPl){
       var q=null;
+      if(planks.length===1&&tempt.length)q=mkP(pick(r,tempt),d);
       for(var u=0;u<60&&!q;u++){
         var dq=pick(r,[2,3,4,5,6,8]),nq=ri(r,1,dq-1);
-        if(gcd(nq,dq)!==1||(nq===n&&dq===d))continue;
-        if((gap.n*dq)%(gap.d*nq)===0)continue; /* να μη διαιρεί ακριβώς */
-        q=mkP(nq,dq);
+        if(okq(nq,dq))q=mkP(nq,dq);
       }
-      if(!q)continue;
+      if(!q)break;
       planks.push(q);
     }
+    if(planks.length<nPl)continue;
     var tray=shuffle(r,planks);
     var ai=tray.indexOf(p);
     return {world:5,index:idx,kind:'copies',gap:gap,tray:tray,plank:p,answerPlankIndex:ai,answerCount:c,
@@ -592,7 +611,7 @@ function genBridge(world,index,r){
   index=Math.max(0,Math.min(5,index));
   var g=[null,genW1,genW2,genW3,genW4,genW5][world],b=null;
   /* ποτέ γέφυρα με ένα μόνο κλάσμα: αν κάποια σανίδα ισούται με το κενό, ξαναγεννάμε (πεπερασμένες προσπάθειες) */
-  for(var t=0;t<40;t++){b=g(r,index);if(singleOk(b)&&diffOk(b))break;b=null;}
+  for(var t=0;t<40;t++){b=g(r,index);if(singleOk(b)&&diffOk(b)&&w3Ok(b))break;b=null;}
   if(!b)b=safeBridge(world,index,r);
   b.world=world;b.index=index;
   return b;
@@ -608,6 +627,18 @@ function diffOk(b){
   }
   return true;
 }
+/* μεικτοί: κάθε αποδεκτός συνδυασμός έχει ≥2 μη ακέραιες σανίδες και τουλάχιστον μία μεικτή/υπερβολική */
+function w3Ok(b){
+  if(b.world!==3||b.kind!=='build')return true;
+  var n=b.tray.length;
+  for(var m=1;m<(1<<n);m++){
+    var sel=[];for(var k=0;k<n;k++)if(m&(1<<k))sel.push(b.tray[k]);
+    if(!eq(sumOf(sel),b.gap))continue;
+    var nw=sel.filter(function(p){return p.n%p.d!==0;});
+    if(nw.length<2||!nw.some(function(p){return p.n>p.d;}))return false;
+  }
+  return true;
+}
 function singleOk(b){
   if(b.kind==='build'){
     if(b.solution.length<2)return false;
@@ -617,9 +648,15 @@ function singleOk(b){
   return true;
 }
 function safeBridge(world,index,r){
-  if(world===5){var p5=mkP(1,2);return {world:5,index:index,kind:'copies',gap:{n:3,d:2},tray:[p5],plank:p5,answerPlankIndex:0,answerCount:3,solution:[0,0,0],fog:false,ticks:true,trap:null};}
+  if(world===5){
+    var p5=mkP(1,2),tr5=index===0?[p5]:index<3?[p5,mkP(1,3)]:[p5,mkP(1,3),mkP(2,5)];
+    return {world:5,index:index,kind:'copies',gap:{n:3,d:2},tray:tr5,plank:p5,answerPlankIndex:0,answerCount:3,solution:[0,0,0],fog:index>=4,ticks:index<2,trap:null};}
   if(world===4)return genW4(r,index);
   if(world===2){var w=[mkP(1,2),mkP(1,4),mkP(1,3),mkP(1,6)];return finishBuild(r,2,index,{n:3,d:4},w,[w[0],w[1]]);}
+  if(world===3){
+    var w3=[mkP(3,2,'imp'),mkP(5,8),mkP(3,4),mkP(7,8),mkP(1,4)];
+    return finishBuild(r,3,index,{n:17,d:8},w3,[w3[0],w3[1]]);
+  }
   var d=8,objs=[mkP(1,d),mkP(2,d),mkP(3,d),mkP(5,d)];
   return finishBuild(r,world,index,{n:3,d:d},objs,[objs[0],objs[1]]);
 }

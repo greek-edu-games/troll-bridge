@@ -66,7 +66,7 @@ for (let world = 1; world <= 5; world++) {
     eq(b.kind, world === 4 ? 'bite' : world === 5 ? 'copies' : 'build');
     ok(isInt(b.gap.n) && isInt(b.gap.d) && b.gap.n > 0 && b.gap.d > 0, 'gap ακέραιος');
     ok(b.gap.d <= 12 && b.gap.n <= 30, `όρια gap ${b.gap.n}/${b.gap.d}`);
-    ok(b.tray.length >= 4 && b.tray.length <= 6 || (world === 5 && b.tray.length >= 1 && b.tray.length <= 2), 'μέγεθος ραφιού w' + world);
+    ok(b.tray.length >= 4 && b.tray.length <= 6 || (world === 5 && b.tray.length >= 1 && b.tray.length <= 3), 'μέγεθος ραφιού w' + world);
     eq(b.fog, world === 4 ? false : idx >= 4, 'fog');
     eq(b.ticks, idx < 2, 'ticks');
     const labels = new Set();
@@ -152,7 +152,7 @@ for (let world = 1; world <= 5; world++) {
       eq(which[0], b.answerPlankIndex); eq(which[1], b.answerCount);
       ok(b.answerCount >= 2 && b.answerCount <= 8, 'count');
       eq(b.solution.length, b.answerCount);
-      if (idx >= 3) eq(b.tray.length, 2, 'w5: δύο είδη από 4η γέφυρα'); else eq(b.tray.length, 1);
+      eq(b.tray.length, idx === 0 ? 1 : idx < 3 ? 2 : 3, 'w5: 1/2/3 σανίδες ανά δείκτη');
     }
 
     // ---- εξηγήσεις: σωστή απάντηση + τυχαίες λάθος απαντήσεις ----
@@ -283,6 +283,48 @@ ok(stats[2].traps > PER * 0.15, 'λίγες παγίδες w2: ' + stats[2].trap
   ok(w2e > 300, 'endless: αρκετές w2 γέφυρες');
 }
 
+// ---- εξάλειψη τετριμμένων λύσεων στους κόσμους 3, 4, 5 ----
+{
+  const nonWhole = p => p.n % p.d !== 0;
+  const chk3 = (b, w) => {
+    const N = b.tray.length; let acc = 0;
+    for (let mask = 1; mask < (1 << N); mask++) {
+      const idxs = []; for (let k = 0; k < N; k++) if (mask & (1 << k)) idxs.push(k);
+      if (!L.judge(b, idxs).ok) continue;
+      acc++;
+      const nw = idxs.map(k => b.tray[k]).filter(nonWhole);
+      ok(nw.length >= 2, `w3: λύση με <2 μη ακέραιες σανίδες (${w})`);
+      ok(nw.some(p => p.n > p.d), `w3: λύση χωρίς μεικτό/υπερβολικό (${w})`);
+    }
+    ok(acc >= 1, 'w3: καμία λύση ' + w);
+    const ns = b.solution.map(k => b.tray[k]).filter(nonWhole);
+    ok(ns.length >= 2 && ns.some(p => p.n > p.d), 'w3: η solution παραβιάζει τους κανόνες ' + w);
+  };
+  const chk4 = (b, w) => {
+    const below = b.options.filter((o, k) => k !== b.answerIndex && bcmp(bf(o), bf(b.A)) < 0).length;
+    ok(below >= 2, `w4: <2 παραπλανητικές μικρότερες από την A (${w})`);
+    const a = b.options[b.answerIndex];
+    if (b.index >= 2 && a.d !== 1) ok(b.options.some((o, k) => k !== b.answerIndex && o.d === a.d), `w4: η σωστή έχει μοναδικό παρονομαστή (${w})`);
+  };
+  const chk5 = (b, w) => {
+    const want = b.index === 0 ? 1 : b.index < 3 ? 2 : 3;
+    eq(b.tray.length, want, 'w5 πλήθος σανίδων ' + w);
+    for (let x = 0; x < b.tray.length; x++) for (let y = x + 1; y < b.tray.length; y++) ok(bcmp(bf(b.tray[x]), bf(b.tray[y])) !== 0, 'w5: ίδια τιμή σανίδων ' + w);
+    b.tray.forEach((p, k) => {
+      if (k === b.answerPlankIndex) return;
+      for (let c = 1; c <= 8; c++) ok(bcmp(bsum(Array(c).fill(p)), bf(b.gap)) !== 0, `w5: η παραπλανητική διαιρεί το κενό (${w})`);
+    });
+  };
+  const rule = (b, w) => { if (b.world === 3) chk3(b, w); else if (b.world === 4) chk4(b, w); else if (b.world === 5) chk5(b, w); };
+  for (const world of [3, 4, 5]) for (let idx = 0; idx < 6; idx++) {
+    const rng = L.mkRng(7700 + world * 10 + idx);
+    for (let i = 0; i < 400; i++) rule(L.genBridge(world, idx, rng), `w${world} idx${idx}#${i}`);
+  }
+  const rngE = L.mkRng(31337); const seen = { 3: 0, 4: 0, 5: 0 };
+  for (let k = 0; k < 3000; k++) { const b = L.genEndless(k % 14, rngE); if (seen[b.world] !== undefined) seen[b.world]++; rule(b, 'endless#' + k); }
+  ok(seen[3] > 200 && seen[4] > 200 && seen[5] > 200, 'endless: αρκετές γέφυρες w3–5');
+}
+
 {
   const names = fs.readdirSync(path.join(dir, 'audio')).filter(f => f.endsWith('.mp3')).sort();
   eq(names.length, 17, '17 αρχεία ήχου');
@@ -291,7 +333,7 @@ ok(stats[2].traps > PER * 0.15, 'λίγες παγίδες w2: ' + stats[2].trap
     ok(sw.includes('./audio/' + f), 'sw.js δεν έχει ' + f);
     ok(html.includes("'" + f.replace('.mp3', '') + "'"), 'index.html δεν αναφέρει ' + f);
   }
-  ok(/const CACHE = 'troll-bridge-v3'/.test(sw), 'CACHE');
+  ok(/const CACHE = 'troll-bridge-v4'/.test(sw), 'CACHE');
   ok(!/https?:\/\//.test(html.replace(/xmlns="[^"]*"/g, '')), 'δεν πρέπει να υπάρχουν εξωτερικές διευθύνσεις στο index.html');
 }
 console.log(`\nΟΛΑ ΟΚ — ${bridges} γέφυρες, ${n} έλεγχοι, 0 αποτυχίες`);
