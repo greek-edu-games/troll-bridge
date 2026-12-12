@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Η Γέφυρα του Τρολ</title>
+<meta name="theme-color" content="#0f3a4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Γέφυρα Τρολ">
+<style>
+:root{
+  --bg0:#0a2733; --bg1:#0f3a4a; --bg2:#17566a; --glass:rgba(255,255,255,.1); --glass2:rgba(255,255,255,.18);
+  --ink:#f6fbff; --dim:#b9d6df; --honey:#f2b84b; --honey2:#c98a2b; --moss:#8fc15f; --good:#5fd87c; --bad:#ff6b6b; --red:#e0454c; --sand:#e8c48b;
+  --u:calc(min(100vw,480px)/360);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none !important}
+html,body{height:100%}
+body{font-family:Comfortaa,"Noto Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:linear-gradient(180deg,var(--bg0),var(--bg1) 55%,var(--bg2));color:var(--ink);overflow:hidden;overscroll-behavior:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{touch-action:manipulation;font:inherit;cursor:pointer;color:inherit;border:none;background:none}
+#app{position:fixed;inset:0;display:flex;justify-content:center}
+.screen{position:absolute;top:0;bottom:0;width:100%;max-width:480px;display:none;flex-direction:column;align-items:center}
+.screen.on{display:flex}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+
+/* ---------- fractions ---------- */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;font-weight:800;margin:0 .1em}
+.fr>i{font-style:normal;padding:0 .14em;min-width:.7em;text-align:center}
+.fr>i:first-child{border-bottom:.1em solid currentColor}
+.mx{display:inline-flex;align-items:center;gap:.1em;margin:0 .1em;vertical-align:middle}
+.mx>b{font-size:1.3em;font-weight:800}
+.mx .fr{margin:0}
+.wn{font-weight:800;font-size:1.15em;vertical-align:middle;margin:0 .08em}
+
+/* ---------- home ---------- */
+#home{overflow-y:auto;-webkit-overflow-scrolling:touch;gap:12px;
+  padding:calc(14px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))}
+#home::before,#home::after{content:'';flex:none;margin:auto}
+h1{font-size:clamp(28px,8.6vw,42px);text-align:center;line-height:1.05;text-shadow:0 4px 16px rgba(0,0,0,.45)}
+h1 small{display:block;font-size:clamp(13px,3.6vw,16px);font-weight:600;color:var(--honey);margin-top:6px}
+.vig{position:relative;width:100%;max-width:400px;height:130px;flex:none}
+.vig .cl,.vig .cr{position:absolute;bottom:0;width:70px;height:56px;background:linear-gradient(180deg,#e8c48b,#b98a52);border-radius:14px 14px 0 0}
+.vig .cl{left:0}.vig .cr{right:0}
+.vig .cl::before,.vig .cr::before{content:'';position:absolute;left:0;right:0;top:0;height:8px;background:var(--moss);border-radius:14px 14px 0 0}
+.vig .pl{position:absolute;left:70px;right:70px;bottom:46px;height:12px;background:linear-gradient(180deg,#f2b84b,#c98a2b);border-radius:3px;box-shadow:0 2px 0 #8a5a14}
+.vig .g{position:absolute;left:14px;bottom:56px;width:56px;height:52px;cursor:pointer}
+.vig .t{position:absolute;right:0;bottom:48px;width:86px;height:90px}
+.btn{font-size:17px;font-weight:800;color:#3d2606;border-radius:14px;background:linear-gradient(180deg,#ffd77a,var(--honey));
+  padding:12px 20px;min-height:52px;box-shadow:0 5px 0 #a8701b,0 8px 16px rgba(0,0,0,.28);transition:transform .08s;width:100%;max-width:400px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a8701b}
+.btn.ghost{background:var(--glass);color:var(--ink);border:1px solid rgba(255,255,255,.3);box-shadow:none}
+.btn.ghost:active{transform:scale(.97)}
+.btn.vio{background:linear-gradient(180deg,#d0bfff,#b197fc);color:#241046;box-shadow:0 5px 0 #7a62c4,0 8px 16px rgba(0,0,0,.28)}
+.btn[disabled]{opacity:.5}
+.btn small{display:block;font-weight:600;font-size:12.5px;opacity:.8;margin-top:2px}
+.pill{background:var(--glass);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;min-height:48px;display:inline-flex;align-items:center;gap:6px}
+.toprow{display:flex;gap:8px;width:100%;max-width:400px;justify-content:space-between;align-items:center}
+.worlds{list-style:none;width:100%;max-width:400px;display:flex;flex-direction:column;gap:9px;position:relative}
+.worlds li{display:block}
+.wbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:16px;padding:8px 12px;min-height:62px;
+  background:linear-gradient(180deg,rgba(232,196,139,.28),rgba(232,196,139,.14));border:2px solid rgba(232,196,139,.5)}
+.wbtn:active{transform:scale(.98)}
+.wbtn .no{flex:none;width:36px;height:36px;border-radius:50%;background:var(--honey);color:#3d2606;font-weight:800;display:grid;place-items:center;font-size:17px}
+.wbtn .wt{flex:1;min-width:0}
+.wbtn b{display:block;font-size:16px}
+.wbtn .d{font-size:13px;color:var(--dim);display:block;margin-top:1px}
+.wbtn .d .fr{font-size:.95em}
+.wbtn .st{flex:none;font-size:15px;letter-spacing:1px;white-space:nowrap}
+.wbtn.endless{background:linear-gradient(180deg,rgba(177,151,252,.35),rgba(177,151,252,.18));border-color:rgba(177,151,252,.7)}
+.wbtn.endless .no{background:#b197fc}
+.wbtn[disabled]{opacity:.55}
+
+/* ---------- game ---------- */
+#game{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px)}
+.hud{flex:none;height:48px;width:100%;display:flex;align-items:center;gap:4px;padding:0 4px}
+.ib{width:48px;height:48px;flex:none;border-radius:12px;font-size:21px;display:grid;place-items:center}
+.ib:active{background:var(--glass)}
+.hud .wn2{flex:1;min-width:0;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .cnt{font-weight:800;font-size:14px;background:var(--glass);border-radius:999px;padding:4px 10px;flex:none}
+.hud .hearts{font-size:17px;flex:none;letter-spacing:1px;min-width:52px;text-align:center;color:#ff5a6a}
+.hud .hearts .lost{opacity:.25;filter:grayscale(1)}
+.hud .hearts.pop{animation:pulse .5s}
+.scene{--u:calc(min(100vw,480px)/360);position:relative;flex:none;width:100%;aspect-ratio:360/230;overflow:hidden;background:#1a1f4a}
+.scene.shake{animation:shake .5s}
+.scene>svg.bg,.scene>svg.front{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scene>svg.front{z-index:9}
+.wave{animation:wv 3.2s linear infinite}
+.wave2{animation:wv 5.1s linear infinite reverse}
+.glint{animation:tw 2.4s ease-in-out infinite alternate}
+.abs{position:absolute}
+.sign{position:absolute;z-index:6;left:calc(var(--u)*66);top:0;width:calc(var(--u)*110);height:calc(var(--u)*78);display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:swing 4s ease-in-out infinite alternate}
+.sign.wide{left:calc(var(--u)*58);width:calc(var(--u)*130)}
+.sign::before,.sign::after{content:'';position:absolute;top:0;width:2px;height:calc(var(--u)*10);background:#6b4a22}
+.sign::before{left:20%}.sign::after{right:20%}
+.sign .bd{margin-top:calc(var(--u)*9);width:100%;flex:1;border-radius:calc(var(--u)*8);background:linear-gradient(180deg,#f7e3b4,#e6c07a);border:2px solid #8a5a14;color:#3d2606;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.sign .bd small{font-size:calc(var(--u)*8.5);font-weight:700;opacity:.75;letter-spacing:.5px}
+.sign .bd .big{font-size:calc(var(--u)*25);line-height:1}
+.sign.wide .bd .big{font-size:calc(var(--u)*17)}
+.chr{position:absolute;z-index:5}
+.goat{left:calc(var(--u)*8);top:calc(var(--u)*84);width:calc(var(--u)*44);height:calc(var(--u)*41)}
+.troll{left:calc(var(--u)*293);top:calc(var(--u)*56);width:calc(var(--u)*66);height:calc(var(--u)*70);z-index:4}
+.chr svg{width:100%;height:100%;overflow:visible;display:block}
+.gi,.ti{width:100%;height:100%;transform-origin:50% 100%}
+.gi{animation:bob 1.7s ease-in-out infinite}
+.ti{animation:tbob 2.4s ease-in-out infinite}
+.goat.trot .gi{animation:trotb .34s ease-in-out infinite}
+.goat.trot .la,.goat.trot .ld{animation:legA .17s ease-in-out infinite alternate}
+.goat.trot .lb,.goat.trot .lc{animation:legB .17s ease-in-out infinite alternate}
+.leg{transform-box:fill-box;transform-origin:50% 0}
+.goat .scf{transform-box:fill-box;transform-origin:0 0;animation:flap .8s ease-in-out infinite alternate}
+.goat.hop .gi{animation:hop .55s ease-out 2}
+.goat.fall .gi{animation:spin .85s ease-in forwards}
+.goat.scared .gi{animation:shiver .12s linear infinite alternate}
+.goat.gone{opacity:0;transition:opacity .4s}
+.troll .ex{display:none}
+.troll[data-ex=smug] .ex-smug,.troll[data-ex=laugh] .ex-laugh,.troll[data-ex=furious] .ex-furious{display:inline}
+.troll.smash .ti{animation:smash .9s ease-in-out}
+.troll[data-ex=laugh] .ti{animation:laughb .22s ease-in-out infinite alternate}
+.troll[data-ex=furious] .ti{animation:rage .12s linear infinite alternate}
+.bubble{position:absolute;z-index:8;left:calc(var(--u)*192);top:calc(var(--u)*4);width:calc(var(--u)*162);min-height:calc(var(--u)*30);max-height:calc(var(--u)*66);background:#fffdf4;color:#2b2217;
+  border-radius:calc(var(--u)*12);padding:calc(var(--u)*6) calc(var(--u)*8);font-size:calc(var(--u)*11.4);line-height:1.22;font-weight:700;
+  box-shadow:0 3px 10px rgba(0,0,0,.35);display:none;overflow:hidden}
+.bubble::after{content:'';position:absolute;right:calc(var(--u)*30);bottom:calc(var(--u)*-6);border:calc(var(--u)*7) solid transparent;border-top-color:#fffdf4;border-bottom:0}
+.bubble.on{display:block;animation:pop .28s ease-out}
+.bubble.on.tall{overflow:visible}
+#planks,#numline,#fx{position:absolute;inset:0;pointer-events:none}
+#planks{z-index:3}#fx{z-index:10}
+.lp{position:absolute;top:calc(var(--u)*122);height:calc(var(--u)*17);border-radius:calc(var(--u)*3);pointer-events:auto;
+  display:flex;align-items:center;justify-content:center;color:#3d2606;font-size:calc(var(--u)*9);box-shadow:0 calc(var(--u)*2) 0 rgba(90,50,10,.55),inset 0 1px 0 rgba(255,255,255,.4);overflow:hidden;
+  border:1px solid rgba(90,50,10,.55)}
+.lp.c0{background:linear-gradient(180deg,#f4c765,#d79a35)}
+.lp.c1{background:linear-gradient(180deg,#eab654,#c78528)}
+.lp.c2{background:linear-gradient(180deg,#f7d27d,#dca444)}
+.lp.drop{animation:plank .45s cubic-bezier(.3,1.6,.5,1)}
+.lp.red{background:linear-gradient(180deg,#ff8a8a,#e0454c);color:#fff;animation:flash .25s 3 alternate}
+.lp.break{transition:transform .9s ease-in,opacity .9s;transform:translateY(calc(var(--u)*90)) rotate(var(--r,20deg));opacity:0}
+.lp.eaten{display:none}
+.lp .fr{font-size:calc(var(--u)*8.2);margin:0}
+.lp.sm .fr{font-size:calc(var(--u)*6.5)}
+.lp .wn{font-size:calc(var(--u)*10)}
+.lp .mx>b{font-size:1.15em}
+.lp.long{border-radius:calc(var(--u)*3);}
+.lp.bitten{clip-path:polygon(0 0,100% 0,100% 18%,94% 30%,100% 44%,93% 58%,100% 72%,95% 86%,100% 100%,0 100%)}
+.lp.mark{background:linear-gradient(180deg,#ffe9a8,#f2b84b)}
+.piece{position:absolute;top:calc(var(--u)*122);height:calc(var(--u)*17);background:linear-gradient(180deg,#f4c765,#d79a35);border-radius:calc(var(--u)*3);z-index:3;opacity:0;border:1px solid rgba(90,50,10,.55)}
+.piece.back{opacity:1;animation:spit .7s ease-out}
+.nl{position:absolute;z-index:2}
+.nl.line{height:2px;background:rgba(255,255,255,.55);top:calc(var(--u)*148)}
+.nl.tick{width:2px;height:calc(var(--u)*9);background:rgba(255,255,255,.65);top:calc(var(--u)*144)}
+.nl.tick.mj{height:calc(var(--u)*13);top:calc(var(--u)*142);background:#fff}
+.nl.lab{top:calc(var(--u)*155);font-size:calc(var(--u)*10);color:#fff;transform:translateX(-50%);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.fog{position:absolute;z-index:7;left:calc(var(--u)*50);width:calc(var(--u)*260);top:calc(var(--u)*92);height:calc(var(--u)*100);pointer-events:none;opacity:1;transition:opacity .7s;display:none}
+.fog.on{display:block}
+.fog::before{content:'';position:absolute;left:calc(var(--u)*14);right:calc(var(--u)*14);top:calc(var(--u)*18);height:calc(var(--u)*44);background:rgba(236,240,250,.97);filter:blur(calc(var(--u)*7));border-radius:50%}
+.fog.lift{opacity:0}
+.fog i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(236,240,250,.97),rgba(236,240,250,.82) 60%,rgba(236,240,250,0));animation:drift 7s ease-in-out infinite alternate}
+.fogtag{position:absolute;z-index:8;left:calc(var(--u)*130);top:calc(var(--u)*128);font-size:calc(var(--u)*13);font-weight:800;color:#4a5878;display:none}
+.fogtag.on{display:block}
+.conf{position:absolute;width:calc(var(--u)*7);height:calc(var(--u)*11);top:calc(var(--u)*60);border-radius:2px;animation:conf 1.6s ease-out forwards}
+.sdrop{position:absolute;width:calc(var(--u)*6);height:calc(var(--u)*6);border-radius:50%;background:#bfeaff;animation:splash .8s ease-out forwards}
+.ring{position:absolute;width:calc(var(--u)*30);height:calc(var(--u)*8);border:2px solid #d8f4ff;border-radius:50%;animation:ring .8s ease-out forwards}
+.chiprow{flex:none;width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;padding:4px 10px;text-align:center;font-size:17px;font-weight:700}
+.chiprow .chip{background:var(--glass);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:3px 12px;min-height:42px;display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:2px 4px;max-width:100%}
+.chiprow .chip.ph{font-size:14px;color:var(--dim);font-weight:600}
+.chiprow .chip.ok{background:rgba(95,216,124,.2);border-color:rgba(95,216,124,.6);font-size:15px}
+.tray{flex:1;min-height:0;width:100%;padding:4px 10px;display:grid;gap:8px;align-content:start;grid-template-columns:repeat(3,1fr);overflow-y:auto}
+.tray.c2{grid-template-columns:repeat(2,1fr)}
+.tray.c2 .pc:only-child{grid-column:1/-1}
+.tp{position:relative;min-height:clamp(58px,9.5vh,92px);border-radius:13px;background:linear-gradient(180deg,#f7dc9b,#e2ab4c);color:#3d2606;border:2px solid #8a5a14;
+  box-shadow:0 4px 0 #8a5a14;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 6px 6px;font-size:19px;transition:transform .08s}
+.tp:active{transform:translateY(3px);box-shadow:0 1px 0 #8a5a14}
+.tp.used{opacity:.35;box-shadow:none;transform:translateY(3px)}
+.tp.sel{outline:4px solid #fff;outline-offset:1px;background:linear-gradient(180deg,#fff0c4,#ffd36b)}
+.tp .strip{display:block;height:7px;border-radius:4px;background:linear-gradient(180deg,#a8641a,#7a4410);align-self:flex-start;min-width:6px}
+.tp.crate{background:linear-gradient(180deg,#d6c3a0,#b59a6c);border-style:dashed}
+.tp .crt{font-size:11px;font-weight:700;opacity:.7}
+.tray.busy .tp,.tray.busy .pc{pointer-events:none}
+.pc{position:relative;border-radius:14px;background:linear-gradient(180deg,#f7dc9b,#e2ab4c);color:#3d2606;border:2px solid #8a5a14;box-shadow:0 4px 0 #8a5a14;
+  display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;min-height:104px;font-size:24px}
+.pc.sel{outline:4px solid #fff;outline-offset:1px}
+.pc .tap{font-size:12px;font-weight:700;opacity:.75}
+.pc .stp{display:flex;align-items:center;gap:4px;margin-top:auto}
+.pc .stp button{width:48px;height:44px;border-radius:12px;background:#7a4410;color:#fff;font-size:22px;font-weight:800;display:grid;place-items:center}
+.pc .stp button:active{background:#5c320a}
+.pc .stp span{min-width:46px;text-align:center;font-size:17px;font-weight:800}
+.actions{flex:none;width:100%;display:flex;gap:8px;padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+.go{flex:1;font-size:21px;font-weight:800;color:#3d2606;border-radius:16px;min-height:54px;background:linear-gradient(180deg,#9fe87a,#58c53a);box-shadow:0 5px 0 #2f7d1c;transition:transform .08s}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #2f7d1c}
+.go[disabled]{background:#7e9a86;box-shadow:0 5px 0 #56695b;opacity:.65}
+.undo{flex:none;width:84px;min-height:54px;border-radius:16px;background:var(--glass2);border:1px solid rgba(255,255,255,.3);font-size:14px;font-weight:800}
+.undo[disabled]{opacity:.4}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(5,15,22,.62);display:flex;align-items:flex-end;justify-content:center}
+.mbox{width:100%;max-width:480px;max-height:92%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(180deg,#fff7e0,#f5e3b8);color:#2b2217;border-radius:22px 22px 0 0;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));animation:slide .3s ease-out;box-shadow:0 -8px 30px rgba(0,0,0,.4)}
+.mbox h2{font-size:19px;line-height:1.2;margin-bottom:8px}
+.mbox p{font-size:15.5px;line-height:1.7;margin:5px 0}
+.mbox .steps{counter-reset:s;margin:6px 0}
+.mbox .steps p{counter-increment:s;padding-left:26px;position:relative;font-weight:600}
+.mbox .steps p::before{content:counter(s);position:absolute;left:0;top:6px;width:20px;height:20px;border-radius:50%;background:#8a5a14;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.mbox .note{background:#ffe2e2;border:2px solid #ff9b9b;border-radius:12px;padding:8px 10px;font-weight:700;font-size:14.5px;margin:8px 0;line-height:1.5}
+.mbox .rule{background:#e4f6da;border:2px solid #9bd77f;border-radius:12px;padding:8px 10px;font-size:14.5px;margin:8px 0;line-height:1.7;font-weight:600}
+.mbox .big{font-size:42px;text-align:center;letter-spacing:6px}
+.mbox .sc{text-align:center;font-weight:800;font-size:17px;margin:4px 0}
+.mbtns{display:flex;gap:8px;margin-top:10px}
+.mbox .btn.ghost{color:#3d2606;background:rgba(0,0,0,.07);border:2px solid rgba(0,0,0,.25)}
+.pc .crt{font-size:12px;font-weight:700;opacity:.7}
+.mbtns .btn{max-width:none}
+.mbox .tr{display:flex;gap:10px;align-items:center;margin:6px 0}
+.mbox .tr svg{width:56px;height:58px;flex:none}
+.mbox .say{background:#fffdf4;border:2px solid #d9c7a0;border-radius:14px;padding:8px 10px;font-weight:700;font-size:15px}
+
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5%)}}
+@keyframes tbob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2%) scale(1.02)}}
+@keyframes trotb{0%,100%{transform:translateY(0)}50%{transform:translateY(-7%)}}
+@keyframes legA{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
+@keyframes legB{from{transform:rotate(32deg)}to{transform:rotate(-32deg)}}
+@keyframes flap{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+@keyframes hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-38%) rotate(-6deg)}}
+@keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(520deg) scale(.85)}}
+@keyframes shiver{from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+@keyframes smash{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(8%,-26%) rotate(8deg) scale(1.1)}55%{transform:translate(-55%,16%) rotate(-24deg) scale(1.12)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes laughb{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-4%) rotate(3deg)}}
+@keyframes rage{from{transform:translateX(-2%)}to{transform:translateX(2%)}}
+@keyframes shake{0%,100%{transform:translate(0,0)}15%{transform:translate(-5px,3px)}30%{transform:translate(5px,-3px)}45%{transform:translate(-4px,-2px)}60%{transform:translate(4px,2px)}80%{transform:translate(-2px,1px)}}
+@keyframes plank{0%{transform:translateY(-34px);opacity:.2}60%{transform:translateY(3px);opacity:1}100%{transform:translateY(0)}}
+@keyframes flash{from{filter:brightness(1)}to{filter:brightness(1.5)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.06)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.4)}}
+@keyframes slide{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes swing{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+@keyframes wv{from{transform:translateX(0)}to{transform:translateX(-40px)}}
+@keyframes tw{from{opacity:.25}to{opacity:.9}}
+@keyframes drift{from{transform:translateX(-8px)}to{transform:translateX(10px)}}
+@keyframes conf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),calc(var(--u)*170)) rotate(var(--rot));opacity:.9}}
+@keyframes splash{0%{transform:translate(0,0);opacity:1}100%{transform:translate(var(--dx),calc(var(--u)*-34));opacity:0}}
+@keyframes ring{0%{transform:scale(.3);opacity:1}100%{transform:scale(2.2);opacity:0}}
+@keyframes spit{0%{transform:translate(calc(var(--u)*50),calc(var(--u)*-24)) rotate(25deg);opacity:0}100%{transform:none;opacity:1}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section id="home" class="screen on">
+  <div class="toprow">
+    <span class="pill" id="totStars">⭐ 0/15</span>
+    <button class="pill" id="muteH" aria-label="Ήχος">🔊</button>
+  </div>
+  <h1>Η Γέφυρα του Τρολ<small>Στρώσε σανίδες-κλάσματα που κάνουν ακριβώς το μήκος!</small></h1>
+  <div class="vig" id="vig">
+    <div class="cl"></div><div class="cr"></div><div class="pl"></div>
+    <div class="g" id="vgoat"></div><div class="t" id="vtroll"></div>
+  </div>
+  <ul class="worlds" id="worldList"></ul>
+  <button class="btn ghost" id="howBtn">Πώς παίζεται;</button>
+</section>
+
+<section id="game" class="screen">
+  <div class="hud">
+    <button class="ib" id="backBtn" aria-label="Πίσω">←</button>
+    <div class="wn2" id="hudWorld"></div>
+    <div class="cnt" id="hudCnt"></div>
+    <div class="hearts" id="hudHearts"></div>
+    <button class="ib" id="muteG" aria-label="Ήχος">🔊</button>
+  </div>
+  <div class="scene" id="scene">
+    <svg class="bg" viewBox="0 0 360 230" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2f6b"/><stop offset=".55" stop-color="#8a5a8c"/><stop offset="1" stop-color="#f09a6b"/></linearGradient>
+        <linearGradient id="riv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a8aa2"/><stop offset="1" stop-color="#0f4a5e"/></linearGradient>
+        <linearGradient id="cliff" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f0d29c"/><stop offset="1" stop-color="#bf8f55"/></linearGradient>
+        <pattern id="wvp" width="40" height="8" patternUnits="userSpaceOnUse"><path d="M0 4 Q10 0 20 4 T40 4" fill="none" stroke="#bfeaff" stroke-opacity=".5" stroke-width="1.4"/></pattern>
+      </defs>
+      <rect width="360" height="230" fill="url(#sky)"/>
+      <g class="glint" fill="#fff"><circle cx="30" cy="20" r="1.2"/><circle cx="90" cy="38" r="1"/><circle cx="150" cy="12" r="1.3"/><circle cx="215" cy="30" r="1"/><circle cx="270" cy="14" r="1.2"/><circle cx="320" cy="40" r="1"/></g>
+      <circle cx="318" cy="26" r="11" fill="#fff4d2" opacity=".92"/><circle cx="322" cy="23" r="10" fill="#8a5a8c" opacity=".35"/>
+      <path d="M0 150 L40 98 L74 130 L120 80 L170 132 L215 92 L260 128 L305 86 L360 140 V200 H0Z" fill="#5b4a86" opacity=".75"/>
+      <path d="M0 170 L50 128 L96 160 L150 118 L210 162 L262 124 L318 158 L360 130 V200 H0Z" fill="#3d3a6e"/>
+      <rect y="196" width="360" height="34" fill="url(#riv)"/>
+      <g opacity=".9"><rect x="0" y="198" width="480" height="30" fill="url(#wvp)" class="wave"/></g>
+      <g opacity=".6"><rect x="0" y="210" width="480" height="20" fill="url(#wvp)" class="wave2"/></g>
+      <path d="M0 122 H56 Q64 122 62 134 L58 156 L66 176 L60 200 V230 H0Z" fill="url(#cliff)"/>
+      <path d="M0 122 H58 Q63 122 62 128 H0Z" fill="#7fb04f"/>
+      <path d="M8 150 H40 M0 172 H34 M12 194 H48" stroke="#a9773f" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+      <path d="M360 122 H304 Q296 122 298 134 L302 156 L294 176 L300 200 V230 H360Z" fill="url(#cliff)"/>
+      <path d="M360 122 H302 Q297 122 298 128 H360Z" fill="#7fb04f"/>
+      <path d="M352 148 H322 M360 170 H328 M348 192 H312" stroke="#a9773f" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div id="numline"></div>
+    <div id="planks"></div>
+    <div class="fog" id="fog"><i style="left:0;top:20px;width:110px;height:70px"></i><i style="left:70px;top:0;width:120px;height:80px;animation-delay:-2s"></i><i style="left:140px;top:24px;width:120px;height:74px;animation-delay:-4s"></i><i style="left:30px;top:44px;width:150px;height:56px;animation-delay:-3s"></i><i style="left:110px;top:42px;width:150px;height:58px;animation-delay:-1s"></i></div>
+    <div class="fogtag" id="fogtag">🌫️ Ομίχλη!</div>
+    <div class="sign" id="sign"></div>
+    <div class="chr troll" id="troll" data-ex="smug"></div>
+    <div class="chr goat idle" id="goat"></div>
+    <div class="bubble" id="bubble"></div>
+    <div id="fx"></div>
+    <svg class="front" viewBox="0 0 360 230" preserveAspectRatio="none" aria-hidden="true"><rect y="200" width="360" height="30" fill="#17788f" opacity=".55"/><rect y="199" width="360" height="2" fill="#d8f4ff" opacity=".6"/></svg>
+  </div>
+  <div class="chiprow" id="chiprow"></div>
+  <div class="tray" id="tray"></div>
+  <div class="actions">
+    <button class="undo" id="undoBtn">↶ Αναίρεση</button>
+    <button class="go" id="goBtn" disabled>Πέρνα! 🐐</button>
+  </div>
+</section>
+
+</div>
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+
+<script src="../feedback.js"></script>
+
+<script id="logic">
+/* ===== Καθαρή λογική (χωρίς DOM): κλάσματα, γεννήτριες γεφυρών, εξηγήσεις ===== */
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a||1;}
+function lcm(a,b){return a/gcd(a,b)*b;}
+function simplify(f){var g=gcd(f.n,f.d);return {n:f.n/g,d:f.d/g};}
+function add(a,b){return simplify({n:a.n*b.d+b.n*a.d,d:a.d*b.d});}
+function sub(a,b){return simplify({n:a.n*b.d-b.n*a.d,d:a.d*b.d});}
+function mul(a,b){return simplify({n:a.n*b.n,d:a.d*b.d});}
+function eq(a,b){return a.n*b.d===b.n*a.d;}
+function cmp(a,b){var x=a.n*b.d,y=b.n*a.d;return x<y?-1:x>y?1:0;}
+function toMixed(f){return {w:Math.floor(f.n/f.d),n:f.n%f.d,d:f.d};}
+function fmt(f){
+  if(f.n%f.d===0)return String(f.n/f.d);
+  var m=toMixed(f);
+  return m.w?(m.w+' '+m.n+'/'+f.d):(f.n+'/'+f.d);
+}
+function lab(p){
+  if(p.d===1||p.n%p.d===0)return String(p.n/p.d);
+  if(p.st==='imp')return p.n+'/'+p.d;
+  return fmt(p);
+}
+function mkP(n,d,st){var p={n:n,d:d};if(st)p.st=st;p.label=lab(p);return p;}
+function val(p){return p.n/p.d;} /* μόνο για πλάτη σε εικονοστοιχεία */
+function sumOf(list){return list.reduce(function(a,p){return add(a,p);},{n:0,d:1});}
+var ONE={n:1,d:1};
+
+/* τυχαία (seeded) */
+function mkRng(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
+function ri(r,a,b){return a+Math.floor(r()*(b-a+1));}
+function pick(r,arr){return arr[Math.floor(r()*arr.length)];}
+function shuffle(r,arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function range(a,b){var o=[];for(var i=a;i<=b;i++)o.push(i);return o;}
+function partsOf(k,lo,hi){
+  var out=[];
+  (function rec(rem,min,acc){
+    if(acc.length>=lo&&rem===0){out.push(acc.slice());return;}
+    if(acc.length>=hi)return;
+    for(var x=min;x<=rem;x++){acc.push(x);rec(rem-x,x+1,acc);acc.pop();}
+  })(k,1,[]);
+  return out;
+}
+
+var WORLD_NAMES={1:'Ομώνυμα',2:'Ετερώνυμα',3:'Μεικτοί',4:'Η δαγκωνιά',5:'Πολλές ίδιες'};
+var RULES={
+  1:'Στα ομώνυμα κλάσματα προσθέτουμε τους αριθμητές και κρατάμε τον ίδιο παρονομαστή. (Κεφ. 18)',
+  2:'Για να προσθέσουμε ή να αφαιρέσουμε ετερώνυμα κλάσματα, τα μετατρέπουμε πρώτα σε ομώνυμα (με το Ε.Κ.Π. των παρονομαστών) και μετά προσθέτουμε ή αφαιρούμε τους αριθμητές. (Κεφ. 18) Αν πολλαπλασιάσουμε αριθμητή και παρονομαστή με τον ίδιο αριθμό, προκύπτει ισοδύναμο κλάσμα. (Κεφ. 16)',
+  3:'Ο μεικτός αριθμός έχει ακέραιες μονάδες και κλάσμα: {{1 1/4}} = {{5/4}}. (Κεφ. 14) Μετά τα κάνουμε ομώνυμα και προσθέτουμε τους αριθμητές. (Κεφ. 18)',
+  4:'Για να αφαιρέσουμε ετερώνυμα κλάσματα, τα μετατρέπουμε πρώτα σε ομώνυμα (με το Ε.Κ.Π. των παρονομαστών) και μετά αφαιρούμε τους αριθμητές. Στο τέλος κάνουμε απλοποίηση. (Κεφ. 18)',
+  5:'Φυσικός × κλάσμα: πολλαπλασιάζουμε τον φυσικό με τον αριθμητή και κρατάμε τον παρονομαστή: 3 × {{2/3}} = {{6/3}} = 2. (Κεφ. 19)'
+};
+
+function T(s){return '{{'+s+'}}';}
+function tok(p){return T(lab(p));}
+function raw(n,d){return T(d===1?String(n):n+'/'+d);}
+function tf(f){return T(fmt(simplify(f)));}
+function conv(p,L){return raw(p.n*(L/p.d),L);}
+function denSet(list){var s={};list.forEach(function(p){s[p.d]=1;});return Object.keys(s).length;}
+
+/* ---------- γεννήτριες ---------- */
+function finishBuild(r,world,idx,gap,trayObjs,solObjs,ex){
+  var tray=shuffle(r,trayObjs);
+  var b={world:world,index:idx,kind:'build',gap:gap,tray:tray,
+    solution:solObjs.map(function(o){return tray.indexOf(o);}),
+    fog:idx>=4,ticks:idx<2,trap:null};
+  if(ex)for(var k in ex)b[k]=ex[k];
+  return b;
+}
+function findTrap(tray,gap){
+  for(var i=0;i<tray.length;i++)for(var j=i+1;j<tray.length;j++){
+    var a=tray[i],c=tray[j];
+    if(a.d===c.d)continue;
+    var s={n:a.n+c.n,d:a.d+c.d};
+    if(eq(s,gap)&&!eq(add(a,c),gap))return {indices:[i,j],kind:'num-den-separately'};
+  }
+  return null;
+}
+
+function genW1(r,idx){
+  var d=pick(r,[4,5,6,8,10]);
+  var ks=range(3,d-1).filter(function(k){return gcd(k,d)===1;});
+  var k=pick(r,ks),parts=pick(r,partsOf(k,2,3));
+  var size=idx<2?5:6;
+  var nums=parts.slice();
+  var shorts=shuffle(r,range(1,k-1).filter(function(n){return parts.indexOf(n)<0;}));
+  while(nums.length<size-1&&shorts.length)nums.push(shorts.pop());
+  if(nums.length<size)nums.push(pick(r,range(k+1,d+3).filter(function(n){return n!==d;})));
+  if(nums.length<4)nums.push(k);
+  var objs=nums.map(function(n){return mkP(n,d,n>d?'imp':undefined);});
+  var sol=parts.map(function(n){return objs[nums.indexOf(n)];});
+  return finishBuild(r,1,idx,{n:k,d:d},objs,sol);
+}
+
+var FAMS2=[[2,4,8],[2,3,6],[2,5,10],[3,4,12],[2,4,3,6,12]];
+function genW2(r,idx){
+  for(var t=0;t<3000;t++){
+    var fam=idx<2?pick(r,FAMS2.slice(0,3)):pick(r,FAMS2);
+    var P=[];fam.forEach(function(d){for(var n=1;n<d;n++)P.push(mkP(n,d));});
+    var sol=null,gap=null,pre=[];
+    if(r()<.7){
+      /* παγίδα: δύο σανίδες που «βγαίνουν» αν προσθέσεις αριθμητές και παρονομαστές χωριστά */
+      var a0=pick(r,P),b0=pick(r,P);
+      if(a0.d!==b0.d){
+        var g0=simplify({n:a0.n+b0.n,d:a0.d+b0.d});
+        var nl=(cmp(a0,g0)<0?0:1)+(cmp(b0,g0)<0?0:1);
+        if(cmp(g0,ONE)<0&&nl<=1&&!eq(a0,g0)&&!eq(b0,g0)&&!eq(add(a0,b0),g0)){
+          var Q=P.filter(function(p){return !eq(p,a0)&&!eq(p,b0)&&cmp(p,g0)<0;}),combos=[];
+          for(var i=0;i<Q.length;i++)for(var j=i+1;j<Q.length;j++){
+            var c2=[Q[i],Q[j]];
+            if(eq(sumOf(c2),g0)&&denSet(c2)>=2&&!eq(Q[i],Q[j]))combos.push(c2);
+            if(idx>=2)for(var k=j+1;k<Q.length;k++){
+              var c3=[Q[i],Q[j],Q[k]];
+              if(eq(sumOf(c3),g0)&&denSet(c3)>=2&&!eq(Q[j],Q[k])&&!eq(Q[i],Q[k])&&!eq(Q[i],Q[j]))combos.push(c3);
+            }
+          }
+          if(combos.length){sol=pick(r,combos);gap=g0;pre=[a0,b0];}
+        }
+      }
+    }
+    if(!sol){
+      var cnt=(idx<2||r()<.5)?2:3;
+      sol=shuffle(r,P).slice(0,cnt);
+      var okv=true;
+      for(var i2=0;i2<sol.length;i2++)for(var j2=i2+1;j2<sol.length;j2++)if(eq(sol[i2],sol[j2]))okv=false;
+      if(!okv||denSet(sol)<2)continue;
+      gap=sumOf(sol);
+      if(cmp(gap,ONE)>=0)continue;
+    }
+    var tray=sol.slice();
+    var has=function(o){return tray.some(function(x){return eq(x,o);});};
+    pre.forEach(function(p){if(!has(p))tray.push(p);});
+    var size=idx<2?5:6;
+    var shorts=shuffle(r,P.filter(function(p){return cmp(p,gap)<0&&!has(p);}));
+    while(tray.length<size-1&&shorts.length){var p1=shorts.pop();if(!has(p1))tray.push(p1);}
+    var longs=shuffle(r,P.filter(function(p){return cmp(p,gap)>0&&!has(p);}));
+    var nLong=tray.filter(function(p){return cmp(p,gap)>0;}).length;
+    if(tray.length<size&&nLong===0&&longs.length)tray.push(longs.pop());
+    while(tray.length<size&&shorts.length){var p2=shorts.pop();if(!has(p2))tray.push(p2);}
+    if(tray.length<4)continue;
+    var b=finishBuild(r,2,idx,gap,tray,sol);
+    b.trap=findTrap(b.tray,gap);
+    return b;
+  }
+  throw new Error('genW2 failed');
+}
+
+var W3FAM=[[2],[3],[4],[5],[6],[8],[2,4],[3,6],[4,8],[2,4,8],[5,10]];
+function genW3(r,idx){
+  for(var t=0;t<4000;t++){
+    var fam=idx<2?pick(r,W3FAM.slice(0,6)):pick(r,W3FAM);
+    var L=fam.reduce(lcm,1);
+    var P=[];
+    fam.forEach(function(d){for(var n=1;n<=3*d;n++){
+      if(n%d===0)P.push(mkP(n/d,1,'whole'));
+      else P.push(mkP(n,d,n>d?(r()<.5?'imp':'mix'):undefined));
+    }});
+    var unit=function(p){return p.n*(L/p.d);};
+    var cnt=(idx<2||r()<.5)?2:3;
+    var sol=shuffle(r,P).slice(0,cnt);
+    var okv=true;
+    for(var i=0;i<sol.length;i++)for(var j=i+1;j<sol.length;j++)if(eq(sol[i],sol[j]))okv=false;
+    if(!okv)continue;
+    var U=sol.reduce(function(a,p){return a+unit(p);},0);
+    if(!(U>L&&2*U<=5*L&&U%L!==0))continue;
+    var gap=simplify({n:U,d:L});
+    var tray=sol.slice();
+    var has=function(o){return tray.some(function(x){return eq(x,o);});};
+    var size=idx<2?5:6;
+    var shorts=shuffle(r,P.filter(function(p){return cmp(p,gap)<0&&!has(p);}));
+    while(tray.length<size-1&&shorts.length){var p1=shorts.pop();if(!has(p1))tray.push(p1);}
+    var longs=shuffle(r,P.filter(function(p){return cmp(p,gap)>0&&!has(p);}));
+    if(tray.length<size&&longs.length)tray.push(longs.pop());
+    while(tray.length<size&&shorts.length){var p2=shorts.pop();if(!has(p2))tray.push(p2);}
+    if(tray.length<4)continue;
+    if(!tray.some(function(p){return p.n>=p.d;}))continue;
+    return finishBuild(r,3,idx,gap,tray,sol);
+  }
+  throw new Error('genW3 failed');
+}
+
+var DENPAIRS=[[2,3],[3,2],[3,4],[4,3],[2,4],[4,2],[3,6],[6,3],[2,6],[6,2],[4,6],[6,4],[2,5],[5,2],[5,10],[10,5],[4,8],[8,4],[3,5],[5,3]];
+function validOpt(v){return v.n>0&&v.d>0&&v.d<=12&&v.n<=30;}
+function genW4(r,idx){
+  for(var t=0;t<4000;t++){
+    var A,B,R,cands=[],prior=[];
+    if(idx<2){
+      var d=pick(r,[4,5,6,8,10,12]);
+      var a=ri(r,3,d-1),b2=ri(r,1,a-1);
+      A=mkP(a,d);B=mkP(b2,d);R={n:a-b2,d:d};
+      cands=[{k:'near',v:{n:R.n+1,d:d}},{k:'near',v:{n:R.n-1,d:d}},{k:'near',v:{n:R.n+2,d:d}},{k:'bite',v:{n:b2,d:d}},{k:'sum',v:{n:a+b2,d:d}}];
+    }else if(idx<4){
+      var pr=pick(r,DENPAIRS),dA=pr[0],dB=pr[1];
+      if(lcm(dA,dB)>12)continue;
+      var an=ri(r,1,dA-1),bn=ri(r,1,dB-1);
+      if(gcd(an,dA)!==1||gcd(bn,dB)!==1)continue;
+      A=mkP(an,dA);B=mkP(bn,dB);
+      if(cmp(A,B)<=0)continue;
+      R=sub(A,B);
+      var Lc=lcm(dA,dB);
+      var sepN=Math.abs(an-bn),sepD=Math.abs(dA-dB);
+      cands=[{k:'sep',v:simplify({n:sepN||1,d:sepD})},{k:'bite',v:simplify(B)},{k:'sum',v:add(A,B)},
+        {k:'near',v:simplify({n:R.n*(Lc/R.d)+1,d:Lc})},{k:'near',v:simplify({n:R.n*(Lc/R.d)-1,d:Lc})}];
+      if(sepN===0)cands.shift();
+      prior=['sep'];
+    }else{
+      var pr2=pick(r,DENPAIRS),dA2=pr2[0],dB2=pr2[1];
+      if(lcm(dA2,dB2)>12||dA2>6||dB2>6)continue;
+      var wA=ri(r,2,3),wB=ri(r,1,wA-1);
+      var fa=ri(r,1,dA2-1),fb=ri(r,1,dB2-1);
+      if(!(fa*dB2<fb*dA2))continue;
+      A=mkP(wA*dA2+fa,dA2,'mix');B=mkP(wB*dB2+fb,dB2,'mix');
+      R=sub(A,B);
+      var Lc2=lcm(dA2,dB2);
+      var smlFrac=sub({n:fb,d:dB2},{n:fa,d:dA2});
+      var sml=add({n:wA-wB,d:1},smlFrac);
+      cands=[{k:'sml',v:sml},{k:'whole',v:{n:wA-wB,d:1}},{k:'bite',v:simplify(B)},{k:'sum',v:add(A,B)},
+        {k:'near',v:simplify({n:R.n*(Lc2/R.d)+1,d:Lc2})},{k:'near',v:simplify({n:R.n*(Lc2/R.d)-1,d:Lc2})}];
+      prior=['sml','whole'];
+    }
+    var chosen=[];
+    var seen=[R];
+    var okc=function(c){return validOpt(c.v)&&!seen.some(function(s){return eq(s,c.v);});};
+    cands=cands.filter(function(c){return c.v.n>0;});
+    cands.filter(function(c){return prior.indexOf(c.k)>=0;}).forEach(function(c){
+      if(chosen.length<3&&okc(c)){chosen.push(c);seen.push(c.v);}
+    });
+    shuffle(r,cands).forEach(function(c){
+      if(chosen.length<3&&okc(c)){chosen.push(c);seen.push(c.v);}
+    });
+    if(chosen.length<3||!validOpt(R)||!validOpt(A))continue;
+    var opts=[{n:R.n,d:R.d,kind:'ans'}].concat(chosen.map(function(c){return {n:c.v.n,d:c.v.d,kind:c.k};}));
+    opts=shuffle(r,opts).map(function(o){var p=mkP(o.n,o.d);p.kind=o.kind;return p;});
+    var ai=opts.findIndex(function(o){return o.kind==='ans';});
+    return {world:4,index:idx,kind:'bite',gap:{n:A.n,d:A.d},A:A,B:B,R:R,options:opts,tray:opts,
+      answerIndex:ai,solution:[ai],fog:false,ticks:idx<2,trap:null};
+  }
+  throw new Error('genW4 failed');
+}
+
+function genW5(r,idx){
+  for(var t=0;t<4000;t++){
+    var d=pick(r,[2,3,4,5,6,8]),n=ri(r,1,d-1),c=ri(r,2,8);
+    if(gcd(n,d)!==1)continue;
+    var gap=simplify({n:c*n,d:d});
+    if(gap.n<gap.d||cmp(gap,{n:4,d:1})>0||gap.n>30)continue;
+    var p=mkP(n,d),planks=[p];
+    if(idx>=3){
+      var q=null;
+      for(var u=0;u<60&&!q;u++){
+        var dq=pick(r,[2,3,4,5,6,8]),nq=ri(r,1,dq-1);
+        if(gcd(nq,dq)!==1||(nq===n&&dq===d))continue;
+        if((gap.n*dq)%(gap.d*nq)===0)continue; /* να μη διαιρεί ακριβώς */
+        q=mkP(nq,dq);
+      }
+      if(!q)continue;
+      planks.push(q);
+    }
+    var tray=shuffle(r,planks);
+    var ai=tray.indexOf(p);
+    return {world:5,index:idx,kind:'copies',gap:gap,tray:tray,plank:p,answerPlankIndex:ai,answerCount:c,
+      solution:range(1,c).map(function(){return ai;}),fog:idx>=4,ticks:idx<2,trap:null};
+  }
+  throw new Error('genW5 failed');
+}
+
+function genBridge(world,index,r){
+  index=Math.max(0,Math.min(5,index));
+  var b=[null,genW1,genW2,genW3,genW4,genW5][world](r,index);
+  b.world=world;b.index=index;
+  return b;
+}
+function genEndless(k,r){return genBridge(ri(r,1,5),Math.min(5,Math.floor(k/2)),r);}
+
+/* ---------- κρίση & εξηγήσεις ---------- */
+function judge(b,ans){
+  var c;
+  if(b.kind==='build')c=cmp(sumOf(ans.map(function(i){return b.tray[i];})),b.gap);
+  else if(b.kind==='bite')c=cmp(b.options[ans],b.R);
+  else c=cmp(mul(b.tray[ans.plank],{n:ans.count,d:1}),b.gap);
+  return {ok:c===0,cmp:c};
+}
+function solutionAnswer(b){
+  if(b.kind==='build')return b.solution.slice();
+  if(b.kind==='bite')return b.answerIndex;
+  return {plank:b.answerPlankIndex,count:b.answerCount};
+}
+function sumLine(ps){
+  var L=ps.reduce(function(x,p){return lcm(x,p.d);},1);
+  var sN=ps.reduce(function(a,p){return a+p.n*(L/p.d);},0);
+  var parts=[ps.map(tok).join(' + ')];
+  if(denSet(ps)>1)parts.push(ps.map(function(p){return conv(p,L);}).join(' + '));
+  parts.push(raw(sN,L));
+  var s=T(fmt(simplify({n:sN,d:L})));
+  if(s!==raw(sN,L))parts.push(s);
+  return parts.filter(function(x,i){return i===0||x!==parts[i-1];}).join(' = ');
+}
+function ruleOf(b){return RULES[b.world];}
+
+function explainBuild(b,ans){
+  var ps=ans.map(function(i){return b.tray[i];});
+  var s=sumOf(ps),c=cmp(s,b.gap);
+  var L=ps.reduce(function(x,p){return lcm(x,p.d);},b.gap.d);
+  var sN=ps.reduce(function(a,p){return a+p.n*(L/p.d);},0),gN=b.gap.n*(L/b.gap.d);
+  var lines=[];
+  lines.push('Έβαλες: '+ps.map(tok).join(' + '));
+  var mix=ps.filter(function(p){return p.st==='mix';});
+  if(mix.length)lines.push('Γράφουμε τους μεικτούς ως κλάσματα: '+mix.map(function(p){return tok(p)+' = '+raw(p.n,p.d);}).join(', '));
+  if(denSet(ps)>1){
+    var Lp=ps.reduce(function(x,p){return lcm(x,p.d);},1);
+    lines.push('Τα κλάσματα είναι ετερώνυμα. Ε.Κ.Π. των παρονομαστών = '+Lp+', άρα τα κάνουμε ομώνυμα: '+sumLine(ps));
+  }else if(ps.length>1)lines.push('Άθροισμα: '+sumLine(ps));
+  lines.push('Χρειαζόταν: '+T(fmt(b.gap))+(b.gap.d!==L?' = '+raw(gN,L):'')+(b.gap.d===1&&L===1?'':''));
+  var dir=c<0?'short':'long';
+  var diff=sub(s,b.gap);diff={n:Math.abs(diff.n),d:diff.d};
+  if(c<0)lines.push('Έλειπε: '+raw(gN,L)+' − '+raw(sN,L)+' = '+raw(gN-sN,L)+(T(fmt(diff))!==raw(gN-sN,L)?' = '+T(fmt(diff)):''));
+  else lines.push('Περίσσευε: '+raw(sN,L)+' − '+raw(gN,L)+' = '+raw(sN-gN,L)+(T(fmt(diff))!==raw(sN-gN,L)?' = '+T(fmt(diff)):''));
+  lines.push('Μια σωστή λύση: '+sumLine(b.solution.map(function(i){return b.tray[i];})));
+  var note='';
+  if(ps.length>=2&&eq({n:ps.reduce(function(a,p){return a+p.n;},0),d:ps.reduce(function(a,p){return a+p.d;},0)},b.gap)&&c!==0)
+    note='Προσοχή: δεν προσθέτουμε αριθμητή με αριθμητή και παρονομαστή με παρονομαστή!';
+  if(!note&&mix.length){
+    mix.forEach(function(m){
+      var rest=ps.filter(function(x){return x!==m;});
+      var m1={n:Math.floor(m.n/m.d)+m.n%m.d,d:m.d},m2={n:Math.floor(m.n/m.d),d:1};
+      [m1,m2].forEach(function(alt,k){
+        if(!note&&eq(sumOf(rest.concat([alt])),b.gap))
+          note=k===0?'Προσοχή: στον μεικτό αριθμό δεν προσθέτουμε την ακέραια μονάδα στον αριθμητή!':'Προσοχή: στον μεικτό αριθμό δεν αγνοούμε το κλάσμα!';
+      });
+    });
+  }
+  return {ok:false,dir:dir,cmp:c,kind:'build',built:ps,builtSum:s,need:b.gap,diff:diff,lines:lines,note:note,rule:ruleOf(b)};
+}
+function explainBite(b,ans){
+  var o=b.options[ans],A=b.A,B=b.B,c=cmp(o,b.R);
+  var lines=[];
+  lines.push('Η γέφυρα ήταν '+tok(A)+' και ο Γκρούμης δάγκωσε '+tok(B)+'. Μένει: '+tok(A)+' − '+tok(B));
+  var L=lcm(A.d,B.d);
+  if(A.st==='mix'||B.st==='mix'){
+    lines.push('Γράφουμε τους μεικτούς ως κλάσματα: '+tok(A)+' = '+raw(A.n,A.d)+(B.st==='mix'?', '+tok(B)+' = '+raw(B.n,B.d):''));
+    var fa=A.n%A.d,fb=B.n%B.d;
+    if(fa*B.d<fb*A.d)lines.push('Το κλάσμα του '+tok(A)+' είναι μικρότερο από του '+tok(B)+', άρα «ανοίγουμε» μία ακέραιη μονάδα: '+T(Math.floor(A.n/A.d)+' '+fa+'/'+A.d)+' = '+T((Math.floor(A.n/A.d)-1)+' '+(fa+A.d)+'/'+A.d));
+  }
+  var aN=A.n*(L/A.d),bN=B.n*(L/B.d);
+  if(A.d!==B.d)lines.push('Ε.Κ.Π. των παρονομαστών = '+L+': '+raw(A.n,A.d)+' = '+raw(aN,L)+', '+raw(B.n,B.d)+' = '+raw(bN,L));
+  var rs=T(fmt(simplify({n:aN-bN,d:L})));
+  lines.push(raw(aN,L)+' − '+raw(bN,L)+' = '+raw(aN-bN,L)+(rs!==raw(aN-bN,L)?' = '+rs:''));
+  lines.push('Η γέφυρα που έμεινε είναι '+T(fmt(b.R))+(o?' — εσύ διάλεξες '+tok(o):''));
+  var notes={bite:'Αυτό είναι το κομμάτι που έφαγε το τρολ, όχι αυτό που έμεινε!',sum:'Πρόσθεσες, ενώ έπρεπε να αφαιρέσεις!',
+    sep:'Προσοχή: δεν αφαιρούμε αριθμητή από αριθμητή και παρονομαστή από παρονομαστή!',
+    sml:'Προσοχή: όταν το κλάσμα του πρώτου είναι μικρότερο, δεν αφαιρούμε το μικρότερο από το μεγαλύτερο! Παίρνουμε μία ακέραιη μονάδα.',
+    whole:'Προσοχή: ο μεικτός αριθμός έχει και κλάσμα — δεν το αγνοούμε!',near:'Σχεδόν! Κάτι πήγε στραβά στον αριθμητή. Μέτρα πάλι τα κομμάτια.'};
+  var diff=sub(o,b.R);diff={n:Math.abs(diff.n),d:diff.d};
+  return {ok:false,dir:'wrong',cmp:c,kind:'bite',built:[o],builtSum:simplify(o),need:b.R,diff:diff,lines:lines,note:notes[o.kind]||'',rule:ruleOf(b)};
+}
+function explainCopies(b,ans){
+  var p=b.tray[ans.plank],k=b.answerCount,pk=b.tray[b.answerPlankIndex];
+  var s=mul(p,{n:ans.count,d:1}),c=cmp(s,b.gap);
+  var lines=[];
+  var pr=raw(ans.count*p.n,p.d),ps=T(fmt(simplify({n:ans.count*p.n,d:p.d})));
+  lines.push('Έβαλες '+ans.count+' × '+tok(p)+' = '+pr+(ps!==pr?' = '+ps:''));
+  lines.push('Χρειαζόταν: '+T(fmt(b.gap)));
+  var kr=raw(k*pk.n,pk.d),ks=T(fmt(simplify({n:k*pk.n,d:pk.d})));
+  if(ans.plank===b.answerPlankIndex){
+    var j=Math.abs(k-ans.count);
+    lines.push(c<0?('Έλειπαν '+j+(j===1?' σανίδα':' σανίδες')):('Περίσσευαν '+j+(j===1?' σανίδα':' σανίδες')));
+  }else{
+    lines.push('Με σανίδες '+tok(p)+' δεν πετυχαίνεις ακριβώς το '+T(fmt(b.gap))+', όσες κι αν βάλεις.');
+  }
+  lines.push('Μια σωστή λύση: '+k+' × '+tok(pk)+' = '+kr+(ks!==kr?' = '+ks:''));
+  var diff=sub(s,b.gap);diff={n:Math.abs(diff.n),d:diff.d};
+  return {ok:false,dir:c<0?'short':'long',cmp:c,kind:'copies',built:[p],builtSum:s,need:b.gap,diff:diff,lines:lines,note:'',rule:ruleOf(b)};
+}
+function explain(b,ans){
+  var j=judge(b,ans);
+  if(j.ok){
+    var line;
+    if(b.kind==='build')line=sumLine(ans.map(function(i){return b.tray[i];}));
+    else if(b.kind==='bite')line=raw(b.A.n*(lcm(b.A.d,b.B.d)/b.A.d),lcm(b.A.d,b.B.d))+' − '+raw(b.B.n*(lcm(b.A.d,b.B.d)/b.B.d),lcm(b.A.d,b.B.d))+' = '+T(fmt(b.R));
+    else line=ans.count+' × '+tok(b.tray[ans.plank])+' = '+raw(ans.count*b.tray[ans.plank].n,b.tray[ans.plank].d)+' = '+T(fmt(b.gap));
+    return {ok:true,dir:'ok',cmp:0,lines:[line],note:'',rule:ruleOf(b)};
+  }
+  if(b.kind==='build')return explainBuild(b,ans);
+  if(b.kind==='bite')return explainBite(b,ans);
+  return explainCopies(b,ans);
+}
+function points(firstTry,streak){return firstTry?100+20*streak:50;}
+function starsFor(misses){return misses===0?3:misses===1?2:misses===2?1:0;}
+
+if (typeof module !== 'undefined') module.exports = {gcd,lcm,simplify,add,sub,mul,eq,cmp,toMixed,fmt,lab,mkP,sumOf,mkRng,genBridge,genEndless,
+  judge,explain,solutionAnswer,findTrap,points,starsFor,WORLD_NAMES,RULES,sumLine};
+</script>
+
+<script>
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s);};
+var U=function(n){return 'calc(var(--u)*'+n+')';};
+var NS='bridge.';
+var store={
+  get:function(k,d){try{var v=localStorage.getItem(NS+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+  set:function(k,v){try{localStorage.setItem(NS+k,JSON.stringify(v));}catch(e){}}
+};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fracHtml(t){
+  t=t.trim();var w='',f=t,sp=t.indexOf(' ');
+  if(sp>0){w=t.slice(0,sp);f=t.slice(sp+1);}
+  var sl=f.indexOf('/');
+  if(sl<0)return '<span class="wn">'+f+'</span>';
+  var fr='<span class="fr"><i>'+f.slice(0,sl)+'</i><i>'+f.slice(sl+1)+'</i></span>';
+  return w?'<span class="mx"><b>'+w+'</b>'+fr+'</span>':fr;
+}
+function rich(s){return esc(s).replace(/\{\{([^}]*)\}\}/g,function(m,t){return fracHtml(t);});}
+function plain(s){return String(s).replace(/\{\{([^}]*)\}\}/g,'$1');}
+
+/* ---------- ήχος ---------- */
+var NAMES=['intro','taunt','short1','short2','long1','win1','win2','win3','bite','defeat','stars3','retry','sfx-goat','sfx-splash','sfx-plank','sfx-trot','sfx-chomp'];
+var LINES={intro:'Εγώ είμαι ο Γκρούμης το τρολ! Κανείς δεν περνάει το φαράγγι μου!',taunt:'Αυτό δεν θα το βρεις ποτέ!',
+  short1:'Πολύ κοντή η γέφυρα! Μπλουμ!',short2:'Λείπει ένα κομματάκι! Καλό μπάνιο!',long1:'Πολύ μακριά! Δεν χωράει, κατσικάκι!',
+  win1:'Όχι! Πώς το βρήκες;',win2:'Γκρρρ! Ακριβώς σωστή! Δεν το πιστεύω!',win3:'Αααχ! Πάλι πέρασες!',
+  bite:'Νιαμ νιαμ! Έφαγα ένα κομμάτι από τη γέφυρα!',defeat:'Εντάξει, εντάξει! Νίκησες! Είσαι άσος στα κλάσματα!',
+  stars3:'Τρία αστέρια;! Θα σκάσω από το κακό μου!',retry:'Έλα ξανά, αν τολμάς!'};
+var aud={},voiceEl=null,muted=store.get('muted',false)===true;
+function A(n){if(!(n in aud)){try{var a=new Audio('audio/'+n+'.mp3');a.preload='auto';aud[n]=a;}catch(e){aud[n]=null;}}return aud[n];}
+function safePlay(a){try{a.currentTime=0;var p=a.play();if(p&&p.catch)p.catch(function(){});}catch(e){}}
+function sfx(n){if(muted)return;var a=A(n);if(a)safePlay(a);}
+function stopSfx(n){var a=aud[n];if(a){try{a.pause();}catch(e){}}}
+function stopVoice(){if(voiceEl){try{voiceEl.pause();}catch(e){}voiceEl=null;}}
+function stopAll(){NAMES.forEach(function(n){if(aud[n]){try{aud[n].pause();}catch(e){}}});voiceEl=null;}
+var actx=null;
+function blip(f,d,t){if(muted)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),g=actx.createGain();
+  o.type='triangle';o.frequency.value=f;g.gain.value=.0001;o.connect(g);g.connect(actx.destination);var n=actx.currentTime+(t||0);
+  g.gain.exponentialRampToValueAtTime(.12,n+.01);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.start(n);o.stop(n+d+.02);}catch(e){}}
+function setMuted(m){muted=m;store.set('muted',m);if(m)stopAll();var t=m?'🔇':'🔊';$('#muteH').textContent=t;$('#muteG').textContent=t;}
+document.addEventListener('pointerdown',function(){NAMES.forEach(A);},{once:true});
+document.addEventListener('visibilitychange',function(){if(document.hidden)stopAll();});
+
+/* ---------- μπαλονάκι του τρολ ---------- */
+var bubTimer=0,lastWin='',introDone=false;
+function hideBubble(){clearTimeout(bubTimer);$('#bubble').classList.remove('on');}
+function say(key,extra){
+  var b=$('#bubble');b.textContent=LINES[key];b.classList.remove('on');void b.offsetWidth;b.classList.add('on');
+  stopVoice();
+  if(!muted){var a=A(key);if(a){voiceEl=a;safePlay(a);}}
+  clearTimeout(bubTimer);bubTimer=setTimeout(hideBubble,2400+LINES[key].length*55+(extra||0));
+}
+function trollEx(x){$('#troll').dataset.ex=x;}
+
+/* ---------- SVG χαρακτήρες ---------- */
+function goatSVG(){return '<svg viewBox="0 0 60 56" aria-hidden="true"><g class="gi">'+
+'<path class="tail" d="M12 27 L3 21 L9 33 Z" fill="#fff4de" stroke="#d9c7a0" stroke-width=".8"/>'+
+'<g class="leg la"><rect x="13" y="40" width="5" height="12" rx="2" fill="#fff4de" stroke="#d9c7a0" stroke-width=".6"/><rect x="12.5" y="50" width="6" height="4" rx="1.5" fill="#8a6b4a"/></g>'+
+'<g class="leg lb"><rect x="20" y="40" width="5" height="12" rx="2" fill="#f1e4c6" stroke="#d9c7a0" stroke-width=".6"/><rect x="19.5" y="50" width="6" height="4" rx="1.5" fill="#8a6b4a"/></g>'+
+'<ellipse cx="29" cy="34" rx="20" ry="12" fill="#fff4de" stroke="#d9c7a0" stroke-width=".8"/>'+
+'<g class="leg lc"><rect x="35" y="40" width="5" height="12" rx="2" fill="#f1e4c6" stroke="#d9c7a0" stroke-width=".6"/><rect x="34.5" y="50" width="6" height="4" rx="1.5" fill="#8a6b4a"/></g>'+
+'<g class="leg ld"><rect x="42" y="40" width="5" height="12" rx="2" fill="#fff4de" stroke="#d9c7a0" stroke-width=".6"/><rect x="41.5" y="50" width="6" height="4" rx="1.5" fill="#8a6b4a"/></g>'+
+'<ellipse cx="43" cy="27" rx="7" ry="10" transform="rotate(-18 43 27)" fill="#fff4de"/>'+
+'<path class="scf" d="M39 32 L33 44 L40 41 L43 35 Z" fill="#c9343c"/>'+
+'<path d="M36 25 Q45 33 53 25 L54 31 Q45 38 37 32 Z" fill="#e0454c"/>'+
+'<circle cx="48" cy="19" r="9.5" fill="#fff4de" stroke="#d9c7a0" stroke-width=".8"/>'+
+'<path d="M44 11 Q41 3 48 2 Q46 7 48 11 Z" fill="#c9a96b"/><path d="M50 11 Q51 3 57 4 Q53 7 53 11 Z" fill="#b8955a"/>'+
+'<ellipse cx="40.5" cy="16" rx="6" ry="3" transform="rotate(-28 40.5 16)" fill="#f2dfbd"/>'+
+'<ellipse cx="55" cy="22" rx="6.5" ry="5.2" fill="#fff4de" stroke="#d9c7a0" stroke-width=".8"/>'+
+'<circle cx="59" cy="21" r="1.4" fill="#6b4f3a"/><path d="M53 25 Q56 27 58 25" stroke="#6b4f3a" stroke-width=".9" fill="none" stroke-linecap="round"/>'+
+'<path d="M54 27 L52 34 L57.5 28 Z" fill="#fff4de" stroke="#d9c7a0" stroke-width=".7"/>'+
+'<circle cx="50" cy="17.5" r="1.9" fill="#2d2438"/><circle cx="50.6" cy="16.9" r=".6" fill="#fff"/>'+
+'</g></svg>';}
+function trollSVG(){return '<svg viewBox="0 0 80 84" aria-hidden="true"><g class="ti">'+
+'<ellipse cx="40" cy="62" rx="27" ry="22" fill="#6a9647"/><ellipse cx="40" cy="66" rx="17" ry="14" fill="#9cc56e"/>'+
+'<ellipse cx="12" cy="62" rx="7" ry="12" transform="rotate(14 12 62)" fill="#6a9647"/><ellipse cx="68" cy="62" rx="7" ry="12" transform="rotate(-14 68 62)" fill="#6a9647"/>'+
+'<circle cx="9" cy="72" r="6" fill="#7fae55"/><circle cx="71" cy="72" r="6" fill="#7fae55"/>'+
+'<ellipse cx="29" cy="82" rx="10" ry="4" fill="#557c38"/><ellipse cx="51" cy="82" rx="10" ry="4" fill="#557c38"/>'+
+'<ellipse cx="14" cy="34" rx="5" ry="7" fill="#7fae55"/><ellipse cx="66" cy="34" rx="5" ry="7" fill="#7fae55"/>'+
+'<circle cx="40" cy="34" r="25" fill="#7fae55"/>'+
+'<path d="M24 9 L21 -3 L32 6 Z" fill="#f3e6c4" stroke="#cdb98a" stroke-width=".7"/><path d="M56 9 L59 -3 L48 6 Z" fill="#f3e6c4" stroke="#cdb98a" stroke-width=".7"/>'+
+'<path d="M20 20 Q26 6 36 9 Q40 3 46 9 Q56 5 61 20 Q50 12 40 14 Q28 12 20 20Z" fill="#4f7a35"/>'+
+'<circle cx="26" cy="12" r="2.5" fill="#6ba145"/><circle cx="51" cy="10" r="2" fill="#6ba145"/><circle cx="60" cy="40" r="2.4" fill="#5d8a3d"/><circle cx="20" cy="42" r="2" fill="#5d8a3d"/>'+
+'<ellipse cx="40" cy="42" rx="9" ry="7" fill="#a5cc78"/><circle cx="36" cy="42" r="1.6" fill="#557c38"/><circle cx="44" cy="42" r="1.6" fill="#557c38"/>'+
+/* ήρεμο */
+'<g class="ex ex-smug"><circle cx="30" cy="30" r="6.5" fill="#fff"/><circle cx="50" cy="30" r="6.5" fill="#fff"/><circle cx="32" cy="31.5" r="3" fill="#2b2217"/><circle cx="52" cy="31.5" r="3" fill="#2b2217"/>'+
+'<path d="M22 28 Q30 22 37 27 L37 29 L22 29Z" fill="#6a9647"/><path d="M43 27 Q50 22 58 28 L58 29 L43 29Z" fill="#6a9647"/>'+
+'<path d="M30 50 Q40 56 52 47" stroke="#2b2217" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M36 51.5 L38 57 L41 52.5 Z" fill="#fffbe8" stroke="#cdb98a" stroke-width=".6"/></g>'+
+/* γελάει */
+'<g class="ex ex-laugh"><path d="M24 32 Q30 24 36 32" stroke="#2b2217" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M44 32 Q50 24 56 32" stroke="#2b2217" stroke-width="2.6" fill="none" stroke-linecap="round"/>'+
+'<path d="M27 49 Q40 66 54 49 Z" fill="#5a1f2a" stroke="#2b2217" stroke-width="1.6" stroke-linejoin="round"/><path d="M36 50 L38 56 L42 50 Z" fill="#fffbe8" stroke="#cdb98a" stroke-width=".6"/><ellipse cx="40" cy="58" rx="6" ry="3" fill="#e0707f"/>'+
+'<path d="M24 36 Q22 42 25 44 Q27 40 24 36Z" fill="#7fd2ff"/><path d="M57 36 Q59 42 56 44 Q54 40 57 36Z" fill="#7fd2ff"/></g>'+
+/* έξαλλο */
+'<g class="ex ex-furious"><circle cx="30" cy="31" r="6" fill="#fff"/><circle cx="50" cy="31" r="6" fill="#fff"/><circle cx="31" cy="32" r="2.6" fill="#c0262d"/><circle cx="49" cy="32" r="2.6" fill="#c0262d"/>'+
+'<path d="M21 21 L37 28" stroke="#2b2217" stroke-width="3.2" stroke-linecap="round"/><path d="M59 21 L43 28" stroke="#2b2217" stroke-width="3.2" stroke-linecap="round"/>'+
+'<path d="M28 54 Q40 46 54 54" stroke="#2b2217" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M35 50.5 L37 55 L41 50.5 Z" fill="#fffbe8" stroke="#cdb98a" stroke-width=".6"/>'+
+'<circle cx="24" cy="44" r="4" fill="#e0707f" opacity=".55"/><circle cx="56" cy="44" r="4" fill="#e0707f" opacity=".55"/>'+
+'<path d="M14 12 q-4 -6 1 -10 M66 12 q4 -6 -1 -10" stroke="#fff" stroke-width="2" fill="none" opacity=".7" stroke-linecap="round"/></g>'+
+'</g></svg>';}
+
+/* ---------- κατάσταση ---------- */
+var G=null,RUN=0,$tray=$('#tray');
+function sleeper(){var my=RUN;return function(ms){return new Promise(function(res,rej){setTimeout(function(){my===RUN?res():rej('cancel');},ms);});};}
+function showScreen(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on',s.id===id);});}
+function openModal(html){$('#mbox').innerHTML=html;$('#modal').hidden=false;$('#mbox').scrollTop=0;}
+function closeModal(){$('#modal').hidden=true;}
+
+/* ---------- αρχική ---------- */
+var WORLD_DESC=['Ίδιος παρονομαστής — {{3/8}} + {{4/8}}','Διαφορετικοί παρονομαστές — {{1/2}} + {{1/4}}','Μεικτοί αριθμοί — {{1 1/4}} + {{2/4}}','Αφαίρεση — {{5/6}} − {{1/3}}','Πολλαπλασιασμός — 3 × {{2/3}}'];
+var WORLD_EM=['🪵','🪢','🌉','🦷','✖️'];
+function totalStars(){var s=store.get('stars',{}),t=0;for(var k in s)t+=s[k]||0;return t;}
+function renderHome(){
+  var st=store.get('stars',{});
+  var h='';
+  for(var w=1;w<=5;w++){
+    var n=st[w]||0;
+    h+='<li><button class="wbtn" data-w="'+w+'"><span class="no">'+w+'</span><span class="wt"><b>'+WORLD_NAMES[w]+'</b><span class="d">'+rich(WORLD_DESC[w-1])+'</span></span><span class="st">'+'★'.repeat(n)+'<span style="opacity:.3">'+'★'.repeat(3-n)+'</span></span></button></li>';
+  }
+  var tot=totalStars(),open=tot>=5,rec=store.get('endless',0);
+  h+='<li><button class="wbtn endless" id="endBtn" '+(open?'':'disabled')+'><span class="no">♾️</span><span class="wt"><b>Ατελείωτο φαράγγι</b><span class="d">'+(open?'Μία ζωή, όλο και πιο δύσκολες γέφυρες'+(rec?' · ρεκόρ '+rec:''):'🔒 Ξεκλειδώνει με 5 ⭐')+'</span></span></button></li>';
+  $('#worldList').innerHTML=h;
+  $('#totStars').textContent='⭐ '+tot+'/15';
+}
+$('#worldList').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.id==='endBtn')startRound(0,true);else startRound(+b.dataset.w,false);
+});
+$('#vgoat').innerHTML='<div class="goat idle" style="position:static;width:100%;height:100%">'+goatSVG()+'</div>';
+$('#vtroll').innerHTML='<div class="troll" data-ex="smug" style="position:static;width:100%;height:100%">'+trollSVG()+'</div>';
+$('#vgoat').addEventListener('click',function(){sfx('sfx-goat');var g=this.firstChild;g.classList.remove('hop');void g.offsetWidth;g.classList.add('hop');setTimeout(function(){g.classList.remove('hop');},1200);});
+$('#vtroll').addEventListener('click',function(){var t=this.firstChild;t.dataset.ex=t.dataset.ex==='smug'?'laugh':'smug';});
+$('#howBtn').addEventListener('click',function(){
+  openModal('<h2>Πώς παίζεται 🐐</h2><div class="steps"><p>Το φαράγγι έχει <b>μήκος</b> γραμμένο στην πινακίδα. Πάτα σανίδες-κλάσματα από το ράφι για να στρώσεις τη γέφυρα.</p>'+
+  '<p>Οι σανίδες πρέπει να κάνουν <b>ακριβώς</b> το μήκος: αν είναι κοντές το κατσικάκι πέφτει στο ποτάμι, αν είναι μακριές ο Γκρούμης τις τσακίζει!</p>'+
+  '<p>Πάτα <b>Πέρνα!</b> Αν κάνεις λάθος, θα δεις βήμα βήμα τι έγινε, και θα ξαναδοκιμάσεις. Έχεις 3 ❤️ ανά γύρο.</p></div><div class="mbtns"><button class="btn" data-act="close">Κατάλαβα!</button></div>');
+});
+$('#muteH').addEventListener('click',function(){setMuted(!muted);});
+$('#muteG').addEventListener('click',function(){setMuted(!muted);});
+$('#backBtn').addEventListener('click',goHome);
+function goHome(){RUN++;stopAll();hideBubble();closeModal();G=null;renderHome();showScreen('home');}
+$('#modal').addEventListener('click',function(e){
+  var a=e.target.closest('[data-act]');if(!a)return;
+  var act=a.dataset.act;
+  if(act==='close')closeModal();
+  else if(act==='retry')afterCard('retry');
+  else if(act==='next')afterCard('next');
+  else if(act==='again'){closeModal();startRound(G.world,G.endless);}
+  else if(act==='home')goHome();
+});
+
+/* ---------- γύρος ---------- */
+function startRound(world,endless){
+  RUN++;stopAll();closeModal();
+  G={world:world,endless:endless,idx:0,hearts:endless?1:3,misses:0,score:0,streak:0,crossed:0,attempt:1,
+     r:mkRng((Date.now()^(Math.random()*4294967296))>>>0),b:null,laid:[],sel:null,busy:false,last:-1,over:false};
+  showScreen('game');
+  newBridge();
+}
+function newBridge(){
+  var g=G;
+  g.b=g.endless?genEndless(g.crossed,g.r):genBridge(g.world,g.idx,g.r);
+  g.attempt=1;
+  prepBridge();
+  startIntro();
+}
+function prepBridge(){
+  G.laid=[];G.sel=null;G.busy=false;G.last=-1;
+  RUN++; /* ακυρώνει παλιά animations */
+  hideBubble();
+  var goat=$('#goat');goat.className='chr goat idle';goat.style.transition='none';goat.style.transform='none';goat.style.opacity='';
+  trollEx('smug');$('#troll').classList.remove('smash');
+  $('#fog').classList.remove('lift');$('#fx').innerHTML='';$('#scene').classList.remove('shake');
+  renderAll();
+}
+function renderAll(){renderHud();renderScene();renderTray();renderChip();renderGo();}
+function renderHud(){
+  var g=G;
+  $('#hudWorld').textContent=g.endless?'Ατελείωτο φαράγγι':g.world+'. '+WORLD_NAMES[g.world];
+  $('#hudCnt').textContent=g.endless?'🌉 '+g.crossed:(g.idx+1)+'/6';
+  var h='';for(var i=0;i<(g.endless?1:3);i++)h+='<span class="'+(i<g.hearts?'':'lost')+'">♥</span>';
+  $('#hudHearts').innerHTML=h;
+}
+
+/* γεωμετρία σκηνής (μονάδες viewBox) */
+var GX0=62,GX1=298,GW=236;
+function unitPx(){return GW/val(G.b.gap);}
+function renderScene(){
+  var b=G.b,sign=$('#sign');
+  var wide=b.kind==='bite';
+  sign.className='sign'+(wide?' wide':'');
+  if(b.kind==='bite')sign.innerHTML='<div class="bd"><small>ΜΕΝΕΙ;</small><div class="big">'+rich(tokA(b.A)+' − '+tokA(b.B)+' = ;')+'</div></div>';
+  else sign.innerHTML='<div class="bd"><small>ΜΗΚΟΣ ΦΑΡΑΓΓΙΟΥ</small><div class="big">'+rich(T(fmt(b.gap)))+'</div></div>';
+  /* αριθμογραμμή */
+  var nl='<div class="nl line abs" style="left:'+U(GX0)+';width:'+U(GW)+'"></div>';
+  var Lc=b.gap.d;
+  b.tray.forEach(function(p){Lc=lcm(Lc,p.d);});
+  if(b.kind==='bite'){Lc=lcm(b.A.d,b.B.d);}
+  if(b.ticks&&Lc<=24&&b.kind!=='copies'){
+    var total=b.gap.n*(Lc/b.gap.d);
+    for(var k=0;k<=total;k++){
+      var x=GX0+GW*k/total;
+      nl+='<div class="nl tick'+((k*1%Lc===0)?' mj':'')+'" style="left:'+U(x)+'"></div>';
+    }
+  }else if(b.ticks&&b.kind==='copies'){
+    var Lq=b.gap.d;b.tray.forEach(function(p){Lq=lcm(Lq,p.d);});
+    var tot2=b.gap.n*(Lq/b.gap.d);
+    if(Lq<=24&&tot2<=60)for(var k2=0;k2<=tot2;k2++)nl+='<div class="nl tick'+((k2%Lq===0)?' mj':'')+'" style="left:'+U(GX0+GW*k2/tot2)+'"></div>';
+  }
+  if(!b.fog){nl+='<div class="nl lab" style="left:'+U(GX0)+'">0</div><div class="nl lab" style="left:'+U(GX1)+'">'+rich(b.kind==='bite'?tokA(b.A):T(fmt(b.gap)))+'</div>';}
+  $('#numline').innerHTML=nl;
+  $('#fog').classList.toggle('on',b.fog);$('#fogtag').classList.toggle('on',b.fog);
+  $('#goat').innerHTML=goatSVG();$('#troll').innerHTML=trollSVG();
+  renderLaid();
+}
+function tokA(p){return T(lab(p));}
+function plankHtml(p,x,w,cls,k){
+  var small=w<26?' sm':'';
+  return '<div class="lp '+cls+small+'" data-k="'+k+'" style="left:'+U(x)+';width:'+U(w)+'">'+rich(tokA(p))+'</div>';
+}
+function renderLaid(){
+  var b=G.b,h='';
+  if(b.kind==='bite'){
+    var Rw=val(b.R)*unitPx(),Aw=GW;
+    var chosen=G.sel!==null?b.options[G.sel]:null;
+    var biteDone=G.biteDone;
+    if(!biteDone)h+='<div class="lp c0" style="left:'+U(GX0)+';width:'+U(Aw)+'">'+rich(tokA(b.A))+'</div>';
+    else h+='<div class="lp c0 bitten mark" id="remain" style="left:'+U(GX0)+';width:'+U(Rw)+'">'+(chosen?rich(tokA(chosen)):'<b style="font-size:'+U(14)+'">;</b>')+'</div>';
+    h+='<div class="piece" id="piece" style="left:'+U(GX0+Rw)+';width:'+U(Aw-Rw)+'"></div>';
+  }else{
+    var x=GX0,u=unitPx();
+    G.laid.forEach(function(ti,k){
+      var p=b.tray[ti],w=val(p)*u;
+      h+=plankHtml(p,x,w,'c'+(k%3)+(k===G.last?' drop':''),k);
+      x+=w;
+    });
+  }
+  $('#planks').innerHTML=h;
+}
+$('#planks').addEventListener('click',function(e){
+  if(!G||G.busy||G.b.kind==='bite')return;
+  var lp=e.target.closest('.lp');if(!lp||lp.dataset.k===undefined)return;
+  removeAt(+lp.dataset.k);
+});
+
+/* ράφι */
+function renderTray(){
+  var b=G.b,h='',cols='';
+  if(b.kind==='copies'){
+    $tray.className='tray c2'+(G.busy?' busy':'');
+    var mx=0;b.tray.forEach(function(p){mx=Math.max(mx,val(p));});
+    b.tray.forEach(function(p,i){
+      var sel=G.laid.length&&G.laid[0]===i,cnt=sel?G.laid.length:0;
+      h+='<div class="pc'+(sel?' sel':'')+'" data-add="'+i+'" role="button" aria-label="Σανίδα '+p.label+'"><div>'+rich(tokA(p))+'</div>'+
+        (b.fog?'<span class="crt">κιβώτιο</span>':'<span class="strip" style="display:block;height:7px;border-radius:4px;background:linear-gradient(180deg,#a8641a,#7a4410);width:'+(val(p)/mx*80)+'%"></span>')+
+        '<div class="tap">πάτα για να προσθέσεις</div>'+
+        '<div class="stp"><button data-dec="'+i+'" aria-label="λιγότερες">−</button><span>× '+cnt+'</span><button data-inc="'+i+'" aria-label="περισσότερες">+</button></div></div>';
+    });
+  }else if(b.kind==='bite'){
+    $tray.className='tray c2'+(G.busy?' busy':'');
+    b.options.forEach(function(o,i){
+      h+='<button class="tp'+(G.sel===i?' sel':'')+'" data-sel="'+i+'" aria-label="'+o.label+'">'+rich(tokA(o))+'</button>';
+    });
+  }else{
+    $tray.className='tray'+(b.tray.length<=4?' c2':'')+(G.busy?' busy':'');
+    var mx2=0;b.tray.forEach(function(p){mx2=Math.max(mx2,val(p));});
+    b.tray.forEach(function(p,i){
+      var used=G.laid.indexOf(i)>=0;
+      h+='<button class="tp'+(used?' used':'')+(b.fog?' crate':'')+'" data-add="'+i+'" aria-label="Σανίδα '+p.label+'">'+rich(tokA(p))+
+        (b.fog?'':'<span class="strip" style="width:'+Math.max(8,val(p)/mx2*100)+'%"></span>')+'</button>';
+    });
+  }
+  $tray.innerHTML=h;
+}
+$tray.addEventListener('click',function(e){
+  if(!G||G.busy)return;
+  var t=e.target.closest('[data-dec],[data-inc],[data-add],[data-sel]');if(!t)return;
+  var b=G.b;
+  if(t.dataset.sel!==undefined){G.sel=G.sel===+t.dataset.sel?null:+t.dataset.sel;blip(520,.08);renderLaid();renderTray();renderChip();renderGo();return;}
+  if(b.kind==='copies'){
+    var i=+(t.dataset.dec!==undefined?t.dataset.dec:t.dataset.inc!==undefined?t.dataset.inc:t.dataset.add);
+    if(t.dataset.dec!==undefined){if(G.laid.length&&G.laid[0]===i){G.laid.pop();}}
+    else{
+      if(G.laid.length&&G.laid[0]!==i)G.laid=[];
+      if(G.laid.length<8){G.laid.push(i);G.last=G.laid.length-1;sfx('sfx-plank');}
+    }
+    if(t.dataset.dec!==undefined)G.last=-1;
+    renderLaid();renderTray();renderChip();renderGo();return;
+  }
+  var j=+t.dataset.add;
+  var at=G.laid.indexOf(j);
+  if(at>=0){removeAt(at);return;}
+  G.laid.push(j);G.last=G.laid.length-1;sfx('sfx-plank');
+  renderLaid();renderTray();renderChip();renderGo();
+});
+function removeAt(k){
+  G.laid.splice(k,1);G.last=-1;blip(300,.06);
+  renderLaid();renderTray();renderChip();renderGo();
+}
+$('#undoBtn').addEventListener('click',function(){
+  if(!G||G.busy)return;
+  if(G.b.kind==='bite'){G.sel=null;}else G.laid.pop();
+  G.last=-1;renderLaid();renderTray();renderChip();renderGo();
+});
+function renderChip(){
+  var b=G.b,h;
+  if(b.kind==='bite')h=G.sel!==null?'<span class="chip">Έμεινε: '+rich(tokA(b.options[G.sel]))+'</span>':'<span class="chip ph">'+(G.biteDone?'Πόσο μακριά είναι η γέφυρα που έμεινε;':'…')+'</span>';
+  else if(b.kind==='copies')h=G.laid.length?'<span class="chip">Μέχρι τώρα: '+rich(G.laid.length+' × '+tokA(b.tray[G.laid[0]]))+'</span>':'<span class="chip ph">Διάλεξε σανίδα και πόσες φορές θα τη βάλεις</span>';
+  else h=G.laid.length?'<span class="chip">Μέχρι τώρα: '+rich(G.laid.map(function(i){return tokA(b.tray[i]);}).join(' + '))+'</span>':'<span class="chip ph">Διάλεξε σανίδες από το ράφι ↓</span>';
+  $('#chiprow').innerHTML=h;
+}
+function renderGo(){
+  var b=G.b,ready=b.kind==='bite'?G.sel!==null:G.laid.length>0;
+  $('#goBtn').disabled=!ready||G.busy;
+  $('#undoBtn').disabled=G.busy||!ready;
+}
+
+/* ---------- ξεκίνημα γέφυρας ---------- */
+async function startIntro(){
+  var b=G.b,sl=sleeper();
+  try{
+    if(b.kind==='bite'){
+      G.busy=true;G.biteDone=false;renderLaid();renderTray();renderGo();renderChip();
+      await sl(500);
+      var first=G.idx===0&&!G.endless&&G.attempt===1;
+      if(!introDone){introDone=true;say('intro');await sl(2600);}
+      trollEx('laugh');
+      if(first)say('bite');
+      sfx('sfx-chomp');
+      var rem=$('#planks').querySelector('.lp');
+      G.biteDone=true;renderLaid();
+      var pc=$('#piece');if(pc){pc.style.opacity='0';}
+      await sl(first?900:500);
+      trollEx('smug');
+      G.busy=false;renderAll();
+      return;
+    }
+    G.biteDone=false;
+    if(!introDone){introDone=true;say('intro');}
+    else if(b.fog)say('taunt');
+    else if(G.r()<.18)say('taunt');
+  }catch(e){}
+}
+
+/* ---------- το «Πέρνα!» ---------- */
+$('#goBtn').addEventListener('click',go);
+function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
+function goatTo(x,dur,y,ease){
+  var g=$('#goat');
+  g.style.transition='transform '+dur+'s '+(ease||'linear')+',opacity .5s';
+  g.style.transform='translate('+U(x-30)+','+U(y||0)+')';
+}
+function confetti(){
+  var fx=$('#fx'),cols=['#ffd43b','#ff6b6b','#51cf66','#4dabf7','#f783ac','#b197fc','#ffa94d'],h='';
+  for(var i=0;i<44;i++){
+    h+='<i class="conf" style="left:'+U(120+Math.random()*120)+';background:'+cols[i%cols.length]+';--dx:'+U(Math.round((Math.random()-.5)*200))+';--rot:'+Math.round(Math.random()*900-450)+'deg;animation-delay:'+(Math.random()*.25).toFixed(2)+'s"></i>';
+  }
+  fx.insertAdjacentHTML('beforeend',h);
+  setTimeout(function(){fx.querySelectorAll('.conf').forEach(function(n){n.remove();});},2200);
+}
+function splash(x){
+  var fx=$('#fx'),h='<i class="ring" style="left:'+U(x-15)+';top:'+U(198)+'"></i>';
+  for(var i=0;i<9;i++)h+='<i class="sdrop" style="left:'+U(x-3)+';top:'+U(200)+';--dx:'+U(Math.round((i-4)*7))+'"></i>';
+  fx.insertAdjacentHTML('beforeend',h);
+  setTimeout(function(){fx.querySelectorAll('.ring,.sdrop').forEach(function(n){n.remove();});},1000);
+}
+function pickWin(){
+  if(Math.random()>.6)return null;
+  var c=['win1','win2','win3'].filter(function(k){return k!==lastWin;});
+  lastWin=c[Math.floor(Math.random()*c.length)];return lastWin;
+}
+var shortAlt=0;
+function loseHeart(){
+  G.hearts--;G.misses++;G.streak=0;
+  renderHud();var h=$('#hudHearts');h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop');
+}
+async function go(){
+  if(!G||G.busy)return;
+  var b=G.b,ans;
+  if(b.kind==='bite'){if(G.sel===null)return;ans=G.sel;}
+  else if(b.kind==='copies'){if(!G.laid.length)return;ans={plank:G.laid[0],count:G.laid.length};}
+  else{if(!G.laid.length)return;ans=G.laid.slice();}
+  var ex=explain(b,ans),first=G.attempt===1;
+  G.busy=true;renderTray();renderGo();hideBubble();
+  var sl=sleeper(),goat=$('#goat'),u=unitPx();
+  try{
+    if(b.fog){$('#fog').classList.add('lift');$('#fogtag').classList.remove('on');await sl(700);}
+    /* πραγματικό τέλος της γέφυρας */
+    var endV;
+    if(b.kind==='bite')endV=val(b.R);
+    else if(b.kind==='copies')endV=val(b.tray[ans.plank])*ans.count;
+    else endV=ans.reduce(function(a,i){return a+val(b.tray[i]);},0);
+    var endX=GX0+endV*u;
+    if(ex.ok){
+      goat.classList.add('trot');goat.classList.remove('idle');
+      if(b.kind==='bite'){trollEx('furious');sfx('sfx-plank');G.biteDone=false;renderLaid();var fp=$('#planks').querySelector('.lp');if(fp)fp.style.animation='spit .6s ease-out';await sl(650);}
+      var dur=clamp((300-30)/120,1.6,2.4);
+      sfx('sfx-trot');goatTo(300,dur);await sl(dur*1000+80);
+      stopSfx('sfx-trot');goat.classList.remove('trot');goat.classList.add('hop');sfx('sfx-goat');
+      trollEx('furious');confetti();blip(660,.12);blip(880,.12,.12);blip(1175,.2,.24);
+      var w=pickWin();if(w)say(w);
+      var pts;
+      if(first){G.streak++;pts=points(true,G.streak);}else{G.streak=0;pts=50;}
+      G.score+=pts;
+      $('#chiprow').innerHTML='<span class="chip ok">'+rich(ex.lines[0])+' ✓ &nbsp;<b>+'+pts+'</b></span>';
+      await sl(1700);
+      G.crossed++;
+      if(G.endless){newBridge();return;}
+      G.idx++;
+      if(G.idx>=6){finishRound();}else newBridge();
+      return;
+    }
+    if(ex.dir==='long'){
+      /* ποιες σανίδες περισσεύουν */
+      var ps={n:0,d:1},k=0,lps=$('#planks').querySelectorAll('.lp');
+      var seq=b.kind==='copies'?G.laid:ans;
+      seq.forEach(function(i,idx2){ps=add(ps,b.tray[i]);if(cmp(ps,b.gap)>0&&lps[idx2])lps[idx2].classList.add('red');});
+      sfx('sfx-plank');await sl(900);
+      trollEx('laugh');$('#troll').classList.add('smash');sfx('sfx-chomp');say('long1');
+      await sl(480);
+      $('#scene').classList.add('shake');goat.classList.add('scared');
+      lps.forEach(function(n){n.style.setProperty('--r',Math.round(Math.random()*60-30)+'deg');n.classList.add('break');});
+      await sl(1000);
+      goat.classList.remove('scared');
+    }else{
+      /* κοντή (ή λάθος ετικέτα στη δαγκωνιά): το κατσικάκι πέφτει */
+      goat.classList.add('trot');goat.classList.remove('idle');
+      var tx=Math.max(endX-8,40),dur2=clamp((tx-30)/120,.8,2.4);
+      sfx('sfx-trot');goatTo(tx,dur2);await sl(dur2*1000+60);
+      stopSfx('sfx-trot');goat.classList.remove('trot');goat.classList.add('scared');
+      await sl(480);
+      goat.classList.remove('scared');goat.classList.add('fall');trollEx('laugh');
+      say((shortAlt++%2)?'short2':'short1');
+      goatTo(tx+12,.85,128,'cubic-bezier(.45,0,.9,.6)');
+      await sl(620);sfx('sfx-splash');splash(tx+12);goat.style.opacity='0';
+      await sl(900);
+    }
+    /* λάθος: καρδιά + κάρτα εξήγησης */
+    if(first)loseHeart();
+    var over=G.endless||G.hearts<=0;
+    if(over){G.over=true;saveBest();if(!G.endless||true){stopVoice();say('retry');trollEx('laugh');}await sl(500);}
+    showCard(ex,over?'over':first?'retry':'next');
+  }catch(e){if(e!=='cancel')console.error(e);}
+}
+function saveBest(){
+  if(G.endless){if(G.crossed>store.get('endless',0))store.set('endless',G.crossed);return;}
+  var best=store.get('best',{});if((best[G.world]||0)<G.score){best[G.world]=G.score;store.set('best',best);}
+}
+function showCard(ex,mode){
+  var G0=G,titles={short:'Ωχ! Η γέφυρα ήταν πολύ κοντή',long:'Ωχ! Η γέφυρα ήταν πολύ μακριά',wrong:'Ωχ! Αυτό δεν είναι το μήκος που έμεινε'};
+  var h='<h2>🧌 '+titles[ex.dir]+'</h2><div class="steps">'+ex.lines.map(function(l){return '<p>'+rich(l)+'</p>';}).join('')+'</div>';
+  if(ex.note)h+='<div class="note">⚠️ '+rich(ex.note)+'</div>';
+  h+='<div class="rule">📒 '+rich(ex.rule)+'</div>';
+  if(mode==='over'){
+    h+=G0.endless?'<p class="sc">Πέρασες '+G0.crossed+(G0.crossed===1?' γέφυρα':' γέφυρες')+(G0.crossed>=store.get('endless',0)&&G0.crossed>0?' — ρεκόρ! 🏆':'')+'</p>':'<p class="sc">Τέλος καρδιών! Σκορ: '+G0.score+'</p>';
+    h+='<div class="mbtns"><button class="btn ghost" data-act="home">Αρχική</button><button class="btn" data-act="again">Ξανά</button></div>';
+  }else if(mode==='retry'){
+    h+='<p class="sc">Δοκίμασε την ίδια γέφυρα ξανά (μισοί πόντοι) 💪</p><div class="mbtns"><button class="btn" data-act="retry">Κατάλαβα!</button></div>';
+  }else h+='<div class="mbtns"><button class="btn" data-act="next">Κατάλαβα! Επόμενη γέφυρα</button></div>';
+  openModal(h);
+}
+function afterCard(kind){
+  closeModal();
+  if(!G)return;
+  if(kind==='retry'){G.attempt=2;prepBridge();startIntro();return;}
+  G.idx++;
+  if(G.idx>=6)finishRound();else newBridge();
+}
+function finishRound(){
+  var stars=starsFor(G.misses),st=store.get('stars',{}),before=totalStars();
+  if((st[G.world]||0)<stars){st[G.world]=stars;store.set('stars',st);}
+  saveBest();
+  var key=stars===3?'stars3':'defeat';
+  var best=store.get('best',{})[G.world]||G.score,tot=totalStars();
+  trollEx(stars===3?'furious':'laugh');stopVoice();say(key,2500);
+  blip(660,.15);blip(880,.15,.15);blip(1320,.3,.3);
+  confetti();
+  var h='<h2>Γύρος τελείωσε! '+WORLD_NAMES[G.world]+'</h2><div class="big">'+'⭐'.repeat(stars)+'<span style="opacity:.25">'+'⭐'.repeat(3-stars)+'</span></div>'+
+    '<p class="sc">Σκορ: '+G.score+' · Ρεκόρ: '+best+'</p>'+
+    '<div class="tr"><div class="troll" data-ex="'+(stars===3?'furious':'laugh')+'" style="position:static;width:56px;height:60px;flex:none">'+trollSVG()+'</div><div class="say">'+esc(LINES[key])+'</div></div>'+
+    (before<5&&tot>=5?'<p class="sc">🔓 Ξεκλείδωσες το Ατελείωτο φαράγγι!</p>':'')+
+    '<div class="mbtns"><button class="btn ghost" data-act="home">Αρχική</button><button class="btn" data-act="again">Ξανά</button></div>';
+  setTimeout(function(){if(G&&G.idx>=6)openModal(h);},900);
+}
+
+/* ---------- εκκίνηση ---------- */
+setMuted(muted);
+renderHome();
+window.__tb={get G(){return G;},explain:explain,judge:judge};
+if(location.protocol.indexOf('http')===0&&'serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(function(){});
+}
+})();
+</script>
+</body>
+</html>
