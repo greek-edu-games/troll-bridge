@@ -259,6 +259,30 @@ ok(stats[2].traps > PER * 0.15, 'λίγες παγίδες w2: ' + stats[2].trap
   eq(a, c, 'ίδιο seed → ίδια γέφυρα');
 }
 // όλα τα 17 αρχεία ήχου υπάρχουν και αναφέρονται σε index.html και sw.js
+// ---- ετερώνυμα: αναγκαστικά διαφορετικοί παρονομαστές ----
+{
+  const chk = (b, w) => {
+    const N = b.tray.length, G = bf(b.gap); let acc = 0;
+    for (let mask = 1; mask < (1 << N); mask++) {
+      const idxs = []; for (let k = 0; k < N; k++) if (mask & (1 << k)) idxs.push(k);
+      if (L.judge(b, idxs).ok) {
+        acc++;
+        ok(bcmp(bsum(idxs.map(k => b.tray[k])), G) === 0, 'judge/bigint ασυμφωνία');
+        ok(new Set(idxs.map(k => b.tray[k].d)).size >= 2, `w2: λύση με έναν παρονομαστή (${w})`);
+      }
+    }
+    ok(acc >= 1, 'w2: καμία λύση ' + w);
+    ok(new Set(b.solution.map(k => b.tray[k].d)).size >= 2, 'w2: solution με έναν παρονομαστή ' + w);
+  };
+  for (let idx = 0; idx < 6; idx++) {
+    const rng = L.mkRng(5150 + idx);
+    for (let i = 0; i < 400; i++) chk(L.genBridge(2, idx, rng), `idx${idx}#${i}`);
+  }
+  const rngE = L.mkRng(8675309); let w2e = 0;
+  for (let k = 0; k < 3000; k++) { const b = L.genEndless(k % 14, rngE); if (b.world === 2) { w2e++; chk(b, 'endless#' + k); } }
+  ok(w2e > 300, 'endless: αρκετές w2 γέφυρες');
+}
+
 {
   const names = fs.readdirSync(path.join(dir, 'audio')).filter(f => f.endsWith('.mp3')).sort();
   eq(names.length, 17, '17 αρχεία ήχου');
@@ -267,7 +291,7 @@ ok(stats[2].traps > PER * 0.15, 'λίγες παγίδες w2: ' + stats[2].trap
     ok(sw.includes('./audio/' + f), 'sw.js δεν έχει ' + f);
     ok(html.includes("'" + f.replace('.mp3', '') + "'"), 'index.html δεν αναφέρει ' + f);
   }
-  ok(/const CACHE = 'troll-bridge-v2'/.test(sw), 'CACHE');
+  ok(/const CACHE = 'troll-bridge-v3'/.test(sw), 'CACHE');
   ok(!/https?:\/\//.test(html.replace(/xmlns="[^"]*"/g, '')), 'δεν πρέπει να υπάρχουν εξωτερικές διευθύνσεις στο index.html');
 }
 console.log(`\nΟΛΑ ΟΚ — ${bridges} γέφυρες, ${n} έλεγχοι, 0 αποτυχίες`);

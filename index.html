@@ -592,10 +592,21 @@ function genBridge(world,index,r){
   index=Math.max(0,Math.min(5,index));
   var g=[null,genW1,genW2,genW3,genW4,genW5][world],b=null;
   /* ποτέ γέφυρα με ένα μόνο κλάσμα: αν κάποια σανίδα ισούται με το κενό, ξαναγεννάμε (πεπερασμένες προσπάθειες) */
-  for(var t=0;t<40;t++){b=g(r,index);if(singleOk(b))break;b=null;}
+  for(var t=0;t<40;t++){b=g(r,index);if(singleOk(b)&&diffOk(b))break;b=null;}
   if(!b)b=safeBridge(world,index,r);
   b.world=world;b.index=index;
   return b;
+}
+/* ετερώνυμα: καμία ομάδα σανίδων με ίδιο παρονομαστή (όπως γράφεται) δεν κάνει το κενό· άρα κάθε σωστός συνδυασμός έχει ≥2 παρονομαστές */
+function diffOk(b){
+  if(b.world!==2||b.kind!=='build')return true;
+  if(new Set(b.solution.map(function(i){return b.tray[i].d;})).size<2)return false;
+  var n=b.tray.length;
+  for(var m=1;m<(1<<n);m++){
+    var sel=[];for(var k=0;k<n;k++)if(m&(1<<k))sel.push(b.tray[k]);
+    if(denSet(sel)===1&&eq(sumOf(sel),b.gap))return false;
+  }
+  return true;
 }
 function singleOk(b){
   if(b.kind==='build'){
@@ -608,6 +619,7 @@ function singleOk(b){
 function safeBridge(world,index,r){
   if(world===5){var p5=mkP(1,2);return {world:5,index:index,kind:'copies',gap:{n:3,d:2},tray:[p5],plank:p5,answerPlankIndex:0,answerCount:3,solution:[0,0,0],fog:false,ticks:true,trap:null};}
   if(world===4)return genW4(r,index);
+  if(world===2){var w=[mkP(1,2),mkP(1,4),mkP(1,3),mkP(1,6)];return finishBuild(r,2,index,{n:3,d:4},w,[w[0],w[1]]);}
   var d=8,objs=[mkP(1,d),mkP(2,d),mkP(3,d),mkP(5,d)];
   return finishBuild(r,world,index,{n:3,d:d},objs,[objs[0],objs[1]]);
 }
